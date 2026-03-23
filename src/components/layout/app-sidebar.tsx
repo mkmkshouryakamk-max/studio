@@ -12,7 +12,8 @@ import {
   User as UserIcon,
   LogIn,
   LogOut,
-  LineChart
+  LineChart,
+  Instagram
 } from "lucide-react"
 
 import {
@@ -88,9 +89,20 @@ export function AppSidebar() {
           ))}
         </SidebarMenu>
       </SidebarContent>
-      <SidebarFooter className="p-6">
+      <SidebarFooter className="p-6 space-y-4">
+        <Link 
+          href="https://www.instagram.com/niftyradar003?igsh=bmZ1ZGthcmM0c2Uz" 
+          target="_blank"
+          className="w-full"
+        >
+          <Button variant="outline" className="w-full border-pink-500/30 hover:bg-pink-500/10 text-pink-500 font-bold h-12 rounded-2xl flex items-center justify-center gap-2">
+            <Instagram className="w-5 h-5" />
+            Nifty Radar Official
+          </Button>
+        </Link>
+
         {user ? (
-          <div className="bg-app-blue/5 rounded-[2rem] p-6 border border-app-blue/20 mb-6 backdrop-blur-md">
+          <div className="bg-app-blue/5 rounded-[2rem] p-6 border border-app-blue/20 backdrop-blur-md">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 bg-app-blue/20 rounded-xl flex items-center justify-center">
                 <UserIcon className="w-6 h-6 text-app-blue" />
@@ -103,7 +115,7 @@ export function AppSidebar() {
             <Badge className="w-full justify-center bg-app-golden text-black text-[10px] font-black uppercase">Pro Premium</Badge>
           </div>
         ) : (
-          <Link href="/login" className="w-full mb-6">
+          <Link href="/login" className="w-full">
             <Button className="w-full bg-app-blue text-white font-bold h-12 rounded-2xl">
               <LogIn className="w-4 h-4 mr-2" /> Login
             </Button>
