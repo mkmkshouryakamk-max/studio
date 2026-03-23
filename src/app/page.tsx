@@ -3,7 +3,21 @@
 import { MARKET_SUMMARY, MOCK_STOCKS } from "@/lib/mock-data"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { TrendingUp, TrendingDown, Info, ShieldAlert, BarChart, ChevronRight, Loader2, Landmark, Building2, Globe } from "lucide-react"
+import { 
+  TrendingUp, 
+  TrendingDown, 
+  Info, 
+  ShieldAlert, 
+  BarChart, 
+  ChevronRight, 
+  Loader2, 
+  Landmark, 
+  Building2, 
+  Globe,
+  ArrowUpCircle,
+  ArrowDownCircle,
+  Zap
+} from "lucide-react"
 import Link from "next/link"
 import { useUser } from "@/firebase"
 import { useRouter } from "next/navigation"
@@ -14,9 +28,16 @@ export default function Dashboard() {
   const { user, isUserLoading } = useUser()
   const router = useRouter()
   
-  const psuStocks = MOCK_STOCKS.filter(s => s.ownership === 'PSU').slice(0, 6)
-  const privateStocks = MOCK_STOCKS.filter(s => s.ownership === 'Private').slice(0, 6)
-  const topSignals = MOCK_STOCKS.filter(s => s.signal === 'Buy' || s.signal === 'Sell').slice(0, 6)
+  const psuStocks = MOCK_STOCKS.filter(s => s.ownership === 'PSU')
+  const privateStocks = MOCK_STOCKS.filter(s => s.ownership === 'Private')
+  
+  const topGainers = [...MOCK_STOCKS]
+    .sort((a, b) => b.changePercent - a.changePercent)
+    .slice(0, 5)
+    
+  const topLosers = [...MOCK_STOCKS]
+    .sort((a, b) => a.changePercent - b.changePercent)
+    .slice(0, 5)
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -78,6 +99,36 @@ export default function Dashboard() {
         ))}
       </div>
 
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Top Gainers */}
+        <Card className="bg-app-green/5 border-app-green/20 backdrop-blur-sm rounded-3xl overflow-hidden">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-black text-app-green uppercase tracking-widest flex items-center gap-2 italic">
+              <ArrowUpCircle className="w-4 h-4" /> Top Gainers
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-1">
+            {topGainers.map((stock) => (
+              <MoverRow key={stock.symbol} stock={stock} isGainer={true} />
+            ))}
+          </CardContent>
+        </Card>
+
+        {/* Top Losers */}
+        <Card className="bg-app-red/5 border-app-red/20 backdrop-blur-sm rounded-3xl overflow-hidden">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-black text-app-red uppercase tracking-widest flex items-center gap-2 italic">
+              <ArrowDownCircle className="w-4 h-4" /> Top Losers
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-1">
+            {topLosers.map((stock) => (
+              <MoverRow key={stock.symbol} stock={stock} isGainer={false} />
+            ))}
+          </CardContent>
+        </Card>
+      </div>
+
       <Tabs defaultValue="all" className="w-full">
         <div className="flex items-center justify-between mb-6">
           <TabsList className="bg-muted/20 border border-border/20 p-1 h-12 rounded-2xl">
@@ -98,7 +149,7 @@ export default function Dashboard() {
 
         <TabsContent value="all" className="mt-0">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {topSignals.map((stock) => (
+            {MOCK_STOCKS.slice(0, 9).map((stock) => (
               <StockCard key={stock.symbol} stock={stock} />
             ))}
           </div>
@@ -167,6 +218,27 @@ export default function Dashboard() {
   )
 }
 
+function MoverRow({ stock, isGainer }: { stock: any, isGainer: boolean }) {
+  return (
+    <Link href={`/stocks/${stock.symbol}`}>
+      <div className="flex items-center justify-between p-3 rounded-2xl hover:bg-muted/30 transition-all group cursor-pointer">
+        <div className="flex items-center gap-3">
+          <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${isGainer ? 'bg-app-green/10' : 'bg-app-red/10'}`}>
+            <Zap className={`w-4 h-4 ${isGainer ? 'text-app-green' : 'text-app-red'}`} />
+          </div>
+          <p className="font-black text-sm italic">{stock.symbol}</p>
+        </div>
+        <div className="text-right">
+          <p className="text-sm font-black tabular-nums">₹{stock.price.toFixed(2)}</p>
+          <p className={`text-[10px] font-black ${isGainer ? 'text-app-green' : 'text-app-red'}`}>
+            {stock.changePercent > 0 ? '+' : ''}{stock.changePercent.toFixed(2)}%
+          </p>
+        </div>
+      </div>
+    </Link>
+  )
+}
+
 function StockCard({ stock, color = "text-foreground", bgColor = "bg-muted/10" }: { stock: any, color?: string, bgColor?: string }) {
   return (
     <Link href={`/stocks/${stock.symbol}`}>
@@ -184,7 +256,7 @@ function StockCard({ stock, color = "text-foreground", bgColor = "bg-muted/10" }
           <div className="text-right">
             <p className="font-black text-lg tracking-tighter">₹{stock.price.toFixed(2)}</p>
             <Badge variant="outline" className={`text-[10px] font-black border-none px-0 ${stock.changePercent >= 0 ? 'text-app-green' : 'text-app-red'}`}>
-              {stock.changePercent >= 0 ? '+' : ''}{stock.changePercent}%
+              {stock.changePercent >= 0 ? '+' : ''}{stock.changePercent.toFixed(2)}%
             </Badge>
           </div>
         </CardContent>
