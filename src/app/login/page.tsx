@@ -11,10 +11,12 @@ import { SignalHigh, ShieldCheck, Mail, Lock, Sparkles, Loader2 } from "lucide-r
 import { useRouter } from "next/navigation"
 import { useUser } from "@/firebase"
 import { useEffect } from "react"
+import { useToast } from "@/hooks/use-toast"
 
 export default function LoginPage() {
   const auth = useAuth()
   const { user, isUserLoading } = useUser()
+  const { toast } = useToast()
   const router = useRouter()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -30,17 +32,31 @@ export default function LoginPage() {
   const handleAuth = (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
-    if (isSignUp) {
-      initiateEmailSignUp(auth, email, password)
-    } else {
-      initiateEmailSignIn(auth, email, password)
-    }
-    // We don't await because it's non-blocking, but the useEffect will handle the redirect
+    
+    const authPromise = isSignUp 
+      ? initiateEmailSignUp(auth, email, password) 
+      : initiateEmailSignIn(auth, email, password)
+    
+    authPromise.catch((error: any) => {
+      setLoading(false)
+      toast({
+        variant: "destructive",
+        title: "Authentication Failed",
+        description: error.message || "Please check your credentials and try again.",
+      })
+    })
   }
 
   const handleGuest = () => {
     setLoading(true)
-    initiateAnonymousSignIn(auth)
+    initiateAnonymousSignIn(auth).catch((error: any) => {
+      setLoading(false)
+      toast({
+        variant: "destructive",
+        title: "Guest Access Failed",
+        description: error.message,
+      })
+    })
   }
 
   if (isUserLoading) {
