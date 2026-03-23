@@ -1,0 +1,654 @@
+{
+  "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents a user's profile within the Signal Stacks application, including their subscription level.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserProfile entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address.",
+          "format": "email"
+        },
+        "username": {
+          "type": "string",
+          "description": "A unique username chosen by the user."
+        },
+        "subscriptionPlanId": {
+          "type": "string",
+          "description": "Reference to the SubscriptionPlan this user is subscribed to. (Relationship: SubscriptionPlan 1:N UserProfile)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the user profile was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the user profile was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "username",
+        "subscriptionPlanId",
+        "createdAt"
+      ]
+    },
+    "SubscriptionPlan": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SubscriptionPlan",
+      "type": "object",
+      "description": "Defines the different subscription tiers (e.g., Free, Pro, Pro Premium) available in the Signal Stacks app, detailing their features and pricing.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the SubscriptionPlan entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the subscription plan (e.g., 'Free', 'Pro', 'Pro Premium')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A detailed description of the subscription plan."
+        },
+        "price": {
+          "type": "number",
+          "description": "The price of the subscription plan. 0 for a free plan."
+        },
+        "features": {
+          "type": "array",
+          "description": "A list of key features included in this subscription plan.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "price"
+      ]
+    },
+    "Stock": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Stock",
+      "type": "object",
+      "description": "Stores static and basic identifying information about a stock traded on the National Stock Exchange (NSE).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Stock entity."
+        },
+        "symbol": {
+          "type": "string",
+          "description": "The official stock symbol (ticker) on the NSE F&O segment (e.g., 'RELIANCE')."
+        },
+        "companyName": {
+          "type": "string",
+          "description": "The full registered name of the company."
+        },
+        "isin": {
+          "type": "string",
+          "description": "International Securities Identification Number (ISIN) for the stock."
+        },
+        "exchange": {
+          "type": "string",
+          "description": "The stock exchange where the stock is primarily traded (e.g., 'NSE')."
+        },
+        "industry": {
+          "type": "string",
+          "description": "The industry sector the company belongs to."
+        },
+        "sector": {
+          "type": "string",
+          "description": "The specific sector within the industry the company operates in."
+        }
+      },
+      "required": [
+        "id",
+        "symbol",
+        "companyName",
+        "exchange"
+      ]
+    },
+    "StockAnalysisSnapshot": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "StockAnalysisSnapshot",
+      "type": "object",
+      "description": "A comprehensive snapshot of a stock's analysis at a specific point in time, including fundamental, technical, and derivative data points used for generating trading signals. This forms the basis for different subscription tier views and AI recommendations.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for this StockAnalysisSnapshot entity."
+        },
+        "stockId": {
+          "type": "string",
+          "description": "Reference to the Stock this analysis pertains to. (Relationship: Stock 1:N StockAnalysisSnapshot)"
+        },
+        "analysisTimestamp": {
+          "type": "string",
+          "description": "Timestamp indicating when this specific analysis snapshot was generated.",
+          "format": "date-time"
+        },
+        "currentPrice": {
+          "type": "number",
+          "description": "The current market price of the stock at the time of analysis."
+        },
+        "priceAbove700": {
+          "type": "boolean",
+          "description": "Indicates if the current market price is strictly above ₹700 (STEP 1 filter)."
+        },
+        "isHighLiquidity": {
+          "type": "boolean",
+          "description": "Indicates if the stock meets the high liquidity criteria (STEP 2 filter)."
+        },
+        "isHighTradedVolume": {
+          "type": "boolean",
+          "description": "Indicates if the stock meets the high traded volume criteria (STEP 2 filter)."
+        },
+        "isLargeCapOrStrongMidCap": {
+          "type": "boolean",
+          "description": "Indicates if the stock is classified as large-cap or strong mid-cap (STEP 2 filter)."
+        },
+        "hasClearUptrendDaily": {
+          "type": "boolean",
+          "description": "Indicates if a clear uptrend is observed on the Daily timeframe (STEP 3 filter)."
+        },
+        "hasHigherHighHigherLow": {
+          "type": "boolean",
+          "description": "Indicates if the stock exhibits a Higher High + Higher Low structure (STEP 3 filter)."
+        },
+        "priceAbove20EMA": {
+          "type": "boolean",
+          "description": "Indicates if the current price is above the 20-period Exponential Moving Average (EMA) (STEP 3 filter)."
+        },
+        "priceAbove50EMA": {
+          "type": "boolean",
+          "description": "Indicates if the current price is above the 50-period Exponential Moving Average (EMA) (STEP 3 filter)."
+        },
+        "priceAbove200EMA": {
+          "type": "boolean",
+          "description": "Indicates if the current price is above the 200-period Exponential Moving Average (EMA) (STEP 3 filter)."
+        },
+        "isNotOverextended": {
+          "type": "boolean",
+          "description": "Indicates if the price is not overextended, avoiding chasing (STEP 3 filter)."
+        },
+        "hasStrongNearbySupport": {
+          "type": "boolean",
+          "description": "Indicates if a strong nearby support zone is identified (STEP 3 filter)."
+        },
+        "volumeSpikeFactor": {
+          "type": "number",
+          "description": "The factor of volume spike compared to the 10-day average (e.g., 1.5 for 1.5x) (STEP 4 criteria)."
+        },
+        "hasConfirmedBreakout": {
+          "type": "boolean",
+          "description": "Indicates if a sustained breakout above key resistance or consolidation range is confirmed (STEP 4 criteria)."
+        },
+        "longBuildup": {
+          "type": "boolean",
+          "description": "Indicates if Long buildup (Price ↑ + OI ↑) is observed in options data (STEP 5 criteria)."
+        },
+        "putWritingAtSupport": {
+          "type": "boolean",
+          "description": "Indicates if significant Put writing is observed at support levels (STEP 5 criteria)."
+        },
+        "callUnwinding": {
+          "type": "boolean",
+          "description": "Indicates if Call unwinding is observed (STEP 5 criteria)."
+        },
+        "pcrValue": {
+          "type": "number",
+          "description": "The Put-Call Ratio (PCR) value (STEP 5 criteria)."
+        },
+        "noHeavyResistanceAbove": {
+          "type": "boolean",
+          "description": "Indicates if there is no heavy resistance just above the current price (STEP 5 criteria)."
+        },
+        "bosConfirmed": {
+          "type": "boolean",
+          "description": "Indicates if a Break of Structure (BOS) is confirmed (STEP 6: Smart Money Concepts)."
+        },
+        "chochConfirmed": {
+          "type": "boolean",
+          "description": "Indicates if a Change of Character (CHOCH) is confirmed (STEP 6: Smart Money Concepts)."
+        },
+        "liquiditySweepBeforeMove": {
+          "type": "boolean",
+          "description": "Indicates if a liquidity sweep occurred before the move (STEP 6: Smart Money Concepts)."
+        },
+        "demandZoneRetest": {
+          "type": "boolean",
+          "description": "Indicates if a Demand zone / Order block retest occurred (STEP 6: Smart Money Concepts)."
+        },
+        "fvgContinuation": {
+          "type": "boolean",
+          "description": "Indicates if Fair Value Gap (FVG) continuation is observed (STEP 6: Smart Money Concepts)."
+        },
+        "priceAboveVWAP": {
+          "type": "boolean",
+          "description": "Indicates if the price is above the Volume Weighted Average Price (VWAP) (STEP 7: Advanced Indicator Confluence)."
+        },
+        "rsiValue": {
+          "type": "number",
+          "description": "The Relative Strength Index (RSI) value, typically 55–70 for healthy momentum (STEP 7: Advanced Indicator Confluence)."
+        },
+        "macdBullishCrossover": {
+          "type": "boolean",
+          "description": "Indicates if a bullish crossover in MACD is observed (STEP 7: Advanced Indicator Confluence)."
+        },
+        "volumeProfileAbovePOC": {
+          "type": "boolean",
+          "description": "Indicates if the price is trading above the Point of Control (POC) from Volume Profile (STEP 7: Advanced Indicator Confluence)."
+        },
+        "bollingerBandsExpansion": {
+          "type": "boolean",
+          "description": "Indicates if Bollinger Bands are in an expansion phase (STEP 7: Advanced Indicator Confluence)."
+        },
+        "riskRewardRatio": {
+          "type": "number",
+          "description": "The calculated Risk-Reward ratio for a potential trade (STEP 8: Risk Control Filter)."
+        },
+        "stopLossTooWide": {
+          "type": "boolean",
+          "description": "Indicates if the calculated stop loss is too wide (>3%) (STEP 8: Risk Control Filter)."
+        },
+        "alreadyMovedTooMuch": {
+          "type": "boolean",
+          "description": "Indicates if the stock has already moved too much without a pullback (STEP 8: Risk Control Filter)."
+        },
+        "newsDrivenSpike": {
+          "type": "boolean",
+          "description": "Indicates if the price movement is primarily due to a news-driven spike (STEP 8: Risk Control Filter)."
+        },
+        "overallScore": {
+          "type": "number",
+          "description": "The overall score for the stock's trade setup based on the scoring system (STEP 9: Scoring System)."
+        },
+        "probability": {
+          "type": "string",
+          "description": "The probability classification of the trade ('High' / 'Very High') (STEP 9: Scoring System)."
+        },
+        "riskLevel": {
+          "type": "string",
+          "description": "The risk level assessment for the trade ('Low' / 'Controlled') (STEP 10: Final Output Format)."
+        },
+        "tradeType": {
+          "type": "string",
+          "description": "The recommended trade type (e.g., 'Futures Buy', 'Call Option Buy', 'Futures Sell', 'Put Option Buy')."
+        },
+        "entryZone": {
+          "type": "string",
+          "description": "A description or range for the recommended entry price zone."
+        },
+        "stopLossPrice": {
+          "type": "number",
+          "description": "The recommended stop loss price for the trade."
+        },
+        "target1Price": {
+          "type": "number",
+          "description": "The first target price for the trade."
+        },
+        "target2Price": {
+          "type": "number",
+          "description": "The second target price for the trade."
+        },
+        "target3Price": {
+          "type": "number",
+          "description": "The third target price for the trade."
+        },
+        "volumeSpikePercentage": {
+          "type": "number",
+          "description": "The percentage change in volume indicating a spike."
+        },
+        "oiChangePercentage": {
+          "type": "number",
+          "description": "The percentage change in Open Interest (OI)."
+        },
+        "supportLevelPrice": {
+          "type": "number",
+          "description": "The identified strong support level price."
+        },
+        "resistanceLevelPrice": {
+          "type": "number",
+          "description": "The identified key resistance level price."
+        },
+        "reasonTrend": {
+          "type": "string",
+          "description": "A summary of the trend analysis contributing to the signal."
+        },
+        "reasonVolumeOI": {
+          "type": "string",
+          "description": "A summary of the volume and Open Interest analysis contributing to the signal."
+        },
+        "reasonOptionsChain": {
+          "type": "string",
+          "description": "A summary of the options chain analysis contributing to the signal."
+        },
+        "reasonSmartMoneyConfirmation": {
+          "type": "string",
+          "description": "A summary of the Smart Money Concepts confirmation contributing to the signal."
+        }
+      },
+      "required": [
+        "id",
+        "stockId",
+        "analysisTimestamp",
+        "currentPrice",
+        "overallScore",
+        "probability",
+        "tradeType",
+        "entryZone",
+        "stopLossPrice",
+        "currentPrice",
+        "priceAbove700"
+      ]
+    },
+    "WatchlistItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "WatchlistItem",
+      "type": "object",
+      "description": "Represents a stock that a specific user has added to their personalized watchlist for monitoring.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the WatchlistItem entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the UserProfile who owns this watchlist item. (Relationship: UserProfile 1:N WatchlistItem)"
+        },
+        "stockId": {
+          "type": "string",
+          "description": "Reference to the Stock added to the watchlist. (Relationship: Stock 1:N WatchlistItem)"
+        },
+        "addedAt": {
+          "type": "string",
+          "description": "Timestamp when the stock was added to the watchlist.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "stockId",
+        "addedAt"
+      ]
+    },
+    "DailyAIRecommendationBatch": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "DailyAIRecommendationBatch",
+      "type": "object",
+      "description": "Stores a summary of market sentiment, strong sectors, and risk warnings generated by the AI analyst for a specific day's TOP 5 recommendations.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the DailyAIRecommendationBatch entity."
+        },
+        "recommendationDate": {
+          "type": "string",
+          "description": "The date for which the AI recommendations were generated.",
+          "format": "date"
+        },
+        "marketSentiment": {
+          "type": "string",
+          "description": "Overall market sentiment derived from the AI analysis for the day."
+        },
+        "strongSectors": {
+          "type": "string",
+          "description": "A summary identifying strong sectors highlighted by the AI analysis."
+        },
+        "riskWarnings": {
+          "type": "string",
+          "description": "General risk warnings and considerations provided by the AI for the trading day."
+        }
+      },
+      "required": [
+        "id",
+        "recommendationDate",
+        "marketSentiment",
+        "strongSectors",
+        "riskWarnings"
+      ]
+    },
+    "AIRecommendedTrade": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AIRecommendedTrade",
+      "type": "object",
+      "description": "Represents one of the top 5 safest, high-probability trades recommended by the AI analyst for a given day, linking to the detailed analysis snapshot and the overall recommendation batch.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the AIRecommendedTrade entity."
+        },
+        "batchId": {
+          "type": "string",
+          "description": "Reference to the DailyAIRecommendationBatch this trade belongs to. (Relationship: DailyAIRecommendationBatch 1:N AIRecommendedTrade)"
+        },
+        "stockAnalysisSnapshotId": {
+          "type": "string",
+          "description": "Reference to the specific StockAnalysisSnapshot that details the analysis for this recommended trade. (Relationship: StockAnalysisSnapshot 1:N AIRecommendedTrade)"
+        },
+        "rank": {
+          "type": "number",
+          "description": "The numerical rank of this trade among the top 5 recommendations (1 being safest/best)."
+        },
+        "isBestTrade": {
+          "type": "boolean",
+          "description": "A flag indicating if this trade is identified as the 'BEST TRADE' of the batch."
+        }
+      },
+      "required": [
+        "id",
+        "batchId",
+        "stockAnalysisSnapshotId",
+        "rank"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores individual user profiles. Access is restricted to the owner (`request.auth.uid == userId`). This document includes the user's `subscriptionPlanId` which is mirrored in `proSubscribers` or `proPremiumSubscribers` collections for efficient rule evaluation.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user, matching `request.auth.uid`."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/proSubscribers/{userId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Sentinel collection. The mere existence of a document at `/proSubscribers/{userId}` signifies that `userId` is an active Pro subscriber. Used for `get()`-free authorization checks in security rules. Managed by backend upon subscription changes.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user, matching `request.auth.uid`."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/proPremiumSubscribers/{userId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Sentinel collection. The mere existence of a document at `/proPremiumSubscribers/{userId}` signifies that `userId` is an active Pro Premium subscriber. Used for `get()`-free authorization checks in security rules. Managed by backend upon subscription changes.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user, matching `request.auth.uid`."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/subscriptionPlans/{planId}",
+        "definition": {
+          "entityName": "SubscriptionPlan",
+          "schema": {
+            "$ref": "#/backend/entities/SubscriptionPlan"
+          },
+          "description": "Stores definitions of different subscription tiers (e.g., 'Free', 'Pro', 'Pro Premium'). Read-only for all authenticated users.",
+          "params": [
+            {
+              "name": "planId",
+              "description": "The unique ID of the subscription plan."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/stocks/{stockId}",
+        "definition": {
+          "entityName": "Stock",
+          "schema": {
+            "$ref": "#/backend/entities/Stock"
+          },
+          "description": "Stores static and basic identifying information about NSE F&O stocks. Read-only for all authenticated users.",
+          "params": [
+            {
+              "name": "stockId",
+              "description": "The unique ID of the stock."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/freeStockAnalysisSnapshots/{snapshotId}",
+        "definition": {
+          "entityName": "StockAnalysisSnapshot",
+          "schema": {
+            "$ref": "#/backend/entities/StockAnalysisSnapshot"
+          },
+          "description": "Contains stock analysis data visible to all authenticated users (Free tier equivalent). This collection holds only the data relevant for the 'Free' tier. Includes denormalized 'stockId' for QAPs.",
+          "params": [
+            {
+              "name": "snapshotId",
+              "description": "The unique ID of the stock analysis snapshot."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/proStockAnalysisSnapshots/{snapshotId}",
+        "definition": {
+          "entityName": "StockAnalysisSnapshot",
+          "schema": {
+            "$ref": "#/backend/entities/StockAnalysisSnapshot"
+          },
+          "description": "Contains stock analysis data visible to Pro and Pro Premium subscribers. This collection holds data relevant for 'Pro' tier (and implicitly 'Free'). Includes denormalized 'stockId' for QAPs.",
+          "params": [
+            {
+              "name": "snapshotId",
+              "description": "The unique ID of the stock analysis snapshot."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/proPremiumStockAnalysisSnapshots/{snapshotId}",
+        "definition": {
+          "entityName": "StockAnalysisSnapshot",
+          "schema": {
+            "$ref": "#/backend/entities/StockAnalysisSnapshot"
+          },
+          "description": "Contains full stock analysis data visible only to Pro Premium subscribers. This collection holds all data relevant for 'Pro Premium' tier. Includes denormalized 'stockId' for QAPs.",
+          "params": [
+            {
+              "name": "snapshotId",
+              "description": "The unique ID of the stock analysis snapshot."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/watchlistItems/{watchlistItemId}",
+        "definition": {
+          "entityName": "WatchlistItem",
+          "schema": {
+            "$ref": "#/backend/entities/WatchlistItem"
+          },
+          "description": "Stores stocks added by a specific user to their personalized watchlist. Follows path-based ownership. Includes denormalized 'userId' and 'stockId' in the document for robust QAPs and authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user who owns this watchlist item, matching `request.auth.uid`."
+            },
+            {
+              "name": "watchlistItemId",
+              "description": "The unique ID of the watchlist item."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/dailyAIRecommendationBatches/{batchId}",
+        "definition": {
+          "entityName": "DailyAIRecommendationBatch",
+          "schema": {
+            "$ref": "#/backend/entities/DailyAIRecommendationBatch"
+          },
+          "description": "Stores daily summaries of AI recommendations (market sentiment, strong sectors, risk warnings). Accessible only by Pro Premium subscribers. Includes denormalized 'recommendationDate' for QAPs.",
+          "params": [
+            {
+              "name": "batchId",
+              "description": "The unique ID of the daily AI recommendation batch."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/dailyAIRecommendationBatches/{batchId}/AIRecommendedTrades/{tradeId}",
+        "definition": {
+          "entityName": "AIRecommendedTrade",
+          "schema": {
+            "$ref": "#/backend/entities/AIRecommendedTrade"
+          },
+          "description": "Stores individual top AI-recommended trades for a specific daily batch. Accessible only by Pro Premium subscribers (inherited from parent batch). Includes denormalized 'batchId', 'stockAnalysisSnapshotId', and 'recommendationDate' (from parent batch) for QAPs and authorization independence.",
+          "params": [
+            {
+              "name": "batchId",
+              "description": "The unique ID of the daily AI recommendation batch."
+            },
+            {
+              "name": "tradeId",
+              "description": "The unique ID of the AI-recommended trade."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure for Signal Stacks is designed with a strong emphasis on security, scalability, and debuggability, adhering to the core principles and mandates. \n\n**Authorization Independence via Denormalization:**\nThis principle is critical and addressed in several key areas:\n1.  **Subscription-based Access:** To avoid `get()` calls in security rules for checking a user's subscription level (which would violate authorization independence for many operations and complicate debugging), we introduce 'sentinel' role collections: `/proSubscribers/{userId}` and `/proPremiumSubscribers/{userId}`. The *existence* of a document in these collections indicates the user's active subscription status. This allows security rules to check `exists(/path/to/role/$(request.auth.uid))` instead of `get()`ting the user's `UserProfile` document. This ensures that authorization decisions are atomic and do not rely on reading data from another document (the user's profile) at the time of access for every record.\n2.  **Hierarchical Data:** For subcollections like `/users/{userId}/watchlistItems/{watchlistItemId}` and `/dailyAIRecommendationBatches/{batchId}/AIRecommendedTrades/{tradeId}`, relevant parent identifiers (`userId`, `batchId`) are inherently part of the path, providing immediate context for authorization (e.g., `request.auth.uid == userId`). Furthermore, `WatchlistItem` documents will also denormalize `userId` and `stockId` within the document, and `AIRecommendedTrade` will denormalize `batchId`, `stockAnalysisSnapshotId`, and `recommendationDate` (from the parent batch). This robust denormalization ensures that if these subcollection documents were ever accessed directly or in queries outside their hierarchical parent (e.g., a collection group query), they contain all necessary authorization context, making rules simpler and more efficient.\n\n**Structural Segregation for QAPs (Queryable, Auditable, Performant Rules):**\nThe mandate of 'Structural Segregation' (homogeneous security posture) is central to enabling secure `list` operations (QAPs) and tiered access:\n1.  **Tiered Stock Analysis Snapshots:** Instead of trying to use `get()` on a user's profile to conditionally expose fields within a single `StockAnalysisSnapshot` document (which Firestore security rules cannot do effectively), we segregate `StockAnalysisSnapshot` data into three distinct collections:\n    *   `/freeStockAnalysisSnapshots/{snapshotId}`: Accessible to all authenticated users.\n    *   `/proStockAnalysisSnapshots/{snapshotId}`: Accessible only to Pro and Pro Premium subscribers.\n    *   `/proPremiumStockAnalysisSnapshots/{snapshotId}`: Accessible only to Pro Premium subscribers.\n    Each collection contains only the data relevant to its respective tier. While this introduces data duplication (the backend must ensure consistency), it ensures that all documents *within* a collection share the exact same authorization requirements. This makes security rules simple (e.g., `allow read: if isProSubscriber();`) and guarantees that `list` operations (e.g., fetching all `proStockAnalysisSnapshots`) will return only documents genuinely authorized for the requesting user, without requiring client-side filtering or complex rule logic.\n2.  **AI Recommendations:** The `/dailyAIRecommendationBatches` and their subcollection `/dailyAIRecommendationBatches/{batchId}/AIRecommendedTrades` are segregated as only accessible to Pro Premium subscribers. This simple, homogeneous security posture allows for straightforward `list` operations for authorized users.\n\n**DBAC (Database-Based Access Control) without Custom Claims:**\nRoles are managed entirely within Firestore via the sentinel collections (`/proSubscribers`, `/proPremiumSubscribers`). Security rules rely solely on `request.auth.uid` and the `exists()` check on these role collections, avoiding Firebase Auth custom claims.\n\n**Clarity of Intent & Data Predictability:**\nCollection names are descriptive (e.g., `freeStockAnalysisSnapshots`, `dailyAIRecommendationBatches`), wildcards are meaningful (`{userId}`, `{stockId}`, `{batchId}`), and entity schemas are adhered to, promoting clear understanding of data purpose and access patterns."
+  }
+}
