@@ -163,28 +163,28 @@ export const MOCK_STOCKS: Stock[] = [
     derivatives: { oiChange: '+12%', pcr: 1.05, maxPain: 740, volatility: 'Medium' }
   },
   {
-    symbol: 'HDFCBANK',
-    name: 'HDFC Bank Ltd',
-    price: 1445.20,
-    change: -22.50,
-    changePercent: -1.53,
-    sector: 'Banking',
-    marketCap: '10.9T',
-    volume: '18M',
-    deliveryPercent: 55.2,
-    trendScore: 45,
-    technicalScore: 42,
-    fundamentalScore: 88,
-    rsi: 42,
-    ema20: 1460,
-    ema50: 1480,
-    ema200: 1520,
-    riskLevel: 'Medium',
-    signal: 'Avoid',
+    symbol: 'TCS',
+    name: 'Tata Consultancy Services',
+    price: 4125.60,
+    change: 62.40,
+    changePercent: 1.54,
+    sector: 'IT',
+    marketCap: '14.8T',
+    volume: '2.1M',
+    deliveryPercent: 58.2,
+    trendScore: 88,
+    technicalScore: 85,
+    fundamentalScore: 95,
+    rsi: 65,
+    ema20: 4050,
+    ema50: 3950,
+    ema200: 3700,
+    riskLevel: 'Low',
+    signal: 'Buy',
     ownership: 'Private',
-    optionsInsight: 'Put Unwinding at 1440',
-    fundamentals: { pe: '18.2', pb: '2.9', roe: '16.8%', debtToEquity: '0.90' },
-    derivatives: { oiChange: '-5%', pcr: 0.78, maxPain: 1460, volatility: 'High' }
+    optionsInsight: 'Call Unwinding at 4200',
+    fundamentals: { pe: '31.2', pb: '14.5', roe: '39.1%', debtToEquity: '0.01' },
+    derivatives: { oiChange: '+10%', pcr: 1.25, maxPain: 4100, volatility: 'Low' }
   },
   {
     symbol: 'COALINDIA',
@@ -241,7 +241,6 @@ export const getFocusedOptionChain = (spot: number): OptionStrike[] => {
   return strikes;
 };
 
-// Mock historical performance data for the relative performance chart (Top 5 Picks)
 export const PERFORMANCE_CHART_DATA = Array.from({ length: 30 }, (_, i) => ({
   date: `D-${29 - i}`,
   HAL: 100 + Math.sin(i / 5) * 15 + i * 1.5,

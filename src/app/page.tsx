@@ -13,7 +13,8 @@ import {
   Target,
   ArrowUpCircle,
   ArrowDownCircle,
-  Activity
+  Activity,
+  Timer
 } from "lucide-react"
 import { useUser } from "@/firebase"
 import { useRouter } from "next/navigation"
@@ -39,13 +40,18 @@ export default function Dashboard() {
     []
   );
 
+  const scalpingPicks = useMemo(() => 
+    MOCK_STOCKS.filter(s => s.deliveryPercent < 45 && s.volume.includes('M')).slice(0, 3),
+    []
+  );
+
   if (isUserLoading || !user) return null
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500 pb-20 transform-gpu">
       <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="text-4xl font-black italic tracking-tighter">MARKET TERMINAL</h1>
+          <h1 className="text-4xl font-black italic tracking-tighter uppercase">Market Terminal</h1>
           <p className="text-muted-foreground mt-1 text-lg font-medium">Smart Signals • Focused Options • Institutional Flow</p>
         </div>
         <div className="flex items-center gap-3">
@@ -81,6 +87,33 @@ export default function Dashboard() {
           </Card>
         ))}
       </div>
+
+      {/* Intraday Scalping Radar */}
+      <Card className="bg-app-golden/5 border-app-golden/30 rounded-[2rem] overflow-hidden transform-gpu">
+        <CardHeader className="bg-app-golden/10 p-6">
+          <CardTitle className="text-sm font-black text-app-golden uppercase tracking-widest flex items-center gap-2 italic">
+            <Timer className="w-4 h-4" /> High-Frequency Scalping Radar (Equity)
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="p-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {scalpingPicks.map((stock) => (
+              <div key={stock.symbol} className="p-4 bg-muted/20 border border-border/10 rounded-2xl space-y-3">
+                <div className="flex justify-between items-center">
+                  <span className="font-black italic text-lg">{stock.symbol}</span>
+                  <Badge className="bg-app-blue text-white text-[8px] font-black uppercase">Volatility: High</Badge>
+                </div>
+                <div className="grid grid-cols-2 gap-2 text-[10px] font-bold uppercase text-muted-foreground">
+                  <div>Entry: <span className="text-foreground">₹{stock.price - 2}</span></div>
+                  <div>Target: <span className="text-app-green">₹{stock.price + 5}</span></div>
+                  <div>SL: <span className="text-app-red">₹{stock.price - 4}</span></div>
+                  <div>Risk: <span className="text-foreground">1:2.5</span></div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Institutional Tracker & Net Sentiment */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
