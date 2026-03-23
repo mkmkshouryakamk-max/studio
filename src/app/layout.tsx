@@ -2,6 +2,8 @@ import type {Metadata} from 'next';
 import './globals.css';
 import {SidebarProvider} from '@/components/ui/sidebar';
 import {AppSidebar} from '@/components/layout/app-sidebar';
+import {FirebaseClientProvider} from '@/firebase/client-provider';
+import {Toaster} from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
   title: 'Signal Stacks - Institutional Analysis',
@@ -18,19 +20,22 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body bg-app-dark text-foreground antialiased min-h-screen">
-        <SidebarProvider defaultOpen={true}>
-          <div className="flex w-full min-h-screen">
-            <AppSidebar />
-            <main className="flex-1 overflow-y-auto">
-              <div className="p-4 md:p-8 max-w-7xl mx-auto w-full">
-                {children}
-              </div>
-            </main>
-          </div>
-        </SidebarProvider>
+        <FirebaseClientProvider>
+          <SidebarProvider defaultOpen={true}>
+            <div className="flex w-full min-h-screen">
+              <AppSidebar />
+              <main className="flex-1 overflow-y-auto">
+                <div className="p-4 md:p-8 max-w-7xl mx-auto w-full">
+                  {children}
+                </div>
+              </main>
+            </div>
+            <Toaster />
+          </SidebarProvider>
+        </FirebaseClientProvider>
       </body>
     </html>
   );
