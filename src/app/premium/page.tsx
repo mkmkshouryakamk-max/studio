@@ -14,7 +14,10 @@ import {
   Scale,
   BarChart4,
   LineChart as LineChartIcon,
-  TrendingUp
+  TrendingUp,
+  CheckCircle2,
+  Lock,
+  ArrowRight
 } from "lucide-react"
 import { 
   Table, 
@@ -34,13 +37,13 @@ import {
   LineChart, 
   XAxis, 
   YAxis, 
-  CartesianGrid, 
-  ResponsiveContainer 
+  CartesianGrid 
 } from "recharts"
 import { useState, useMemo } from "react"
 
 export default function PremiumPage() {
   const [loading, setLoading] = useState(false)
+  const [showPlans, setShowPlans] = useState(false)
 
   // Join Top Picks with full Stock data for comparison
   const comparedStocks = useMemo(() => {
@@ -58,8 +61,49 @@ export default function PremiumPage() {
     COALINDIA: { label: "COALINDIA", color: "#2eb2cd" },
   }
 
+  const subscriptionPlans = [
+    {
+      name: "Pro Premium",
+      price: "₹500",
+      period: "Monthly",
+      badge: "Institutional Level",
+      color: "bg-app-golden",
+      textColor: "text-black",
+      features: [
+        "AI-Powered Institutional Analyst Tool",
+        "Top 5 Safest High-Probability Trades",
+        "Full SMC & ICT Institutional Analysis",
+        "Real-time FII/DII Net Footprints",
+        "Advanced Options Buildup Signals",
+        "Personalized Surveillance Radar",
+        "Priority Alpha Signal Notifications"
+      ],
+      cta: "Current Active Tier",
+      active: true
+    },
+    {
+      name: "Pro",
+      price: "₹250",
+      period: "Monthly",
+      badge: "Technical Core",
+      color: "bg-app-blue",
+      textColor: "text-white",
+      features: [
+        "Pro Stock Analysis Snapshots",
+        "Technical Confluence Matrix",
+        "Basic Derivatives Data (OI/PCR)",
+        "Daily Market Sentiment Logs",
+        "Standard Screener Filters",
+        "Email Alert Summaries"
+      ],
+      cta: "Switch to Pro Plan",
+      active: false
+    }
+  ]
+
   return (
     <div className="space-y-8 pb-20 animate-in fade-in duration-500">
+      {/* Header & Pricing Toggle */}
       <div className="flex flex-col md:flex-row items-center justify-between gap-6 p-8 rounded-[3rem] premium-gradient text-black">
         <div className="space-y-2">
           <div className="flex items-center gap-2">
@@ -67,24 +111,70 @@ export default function PremiumPage() {
             <h1 className="text-3xl font-black uppercase tracking-tighter italic">TOP 5 HIGH-PROBABILITY PICKS</h1>
           </div>
           <p className="font-medium text-black/80 text-lg max-w-xl">
-            Institutional Confluence Picks: Technical Score + Derivatives Confirmation + Risk Reward > 1:2.
+            Institutional Confluence Picks: Technical Score + Derivatives Confirmation + Risk Reward &gt; 1:2.
           </p>
         </div>
-        <Button 
-          onClick={() => {
-            setLoading(true);
-            setTimeout(() => setLoading(false), 1500);
-          }}
-          disabled={loading}
-          size="lg"
-          className="bg-black text-white hover:bg-black/80 font-bold px-8 py-6 rounded-[2rem] h-auto shadow-2xl flex items-center gap-3"
-        >
-          {loading ? <Loader2 className="w-6 h-6 animate-spin" /> : <Sparkles className="w-6 h-6" />}
-          REFRESH AI MODELS
-        </Button>
+        <div className="flex items-center gap-4">
+          <Button 
+            onClick={() => setShowPlans(!showPlans)}
+            variant="ghost"
+            className="bg-black/10 hover:bg-black/20 text-black font-black italic uppercase tracking-tighter rounded-2xl px-6"
+          >
+            {showPlans ? "Hide Subscription Plans" : "View Institutional Plans"}
+          </Button>
+          <Button 
+            onClick={() => {
+              setLoading(true);
+              setTimeout(() => setLoading(false), 1500);
+            }}
+            disabled={loading}
+            size="lg"
+            className="bg-black text-white hover:bg-black/80 font-bold px-8 py-6 rounded-[2rem] h-auto shadow-2xl flex items-center gap-3"
+          >
+            {loading ? <Loader2 className="w-6 h-6 animate-spin" /> : <Sparkles className="w-6 h-6" />}
+            REFRESH AI MODELS
+          </Button>
+        </div>
       </div>
 
-      {/* Relative Performance Chart - NEW FEATURE */}
+      {/* Subscription Tiers UI - NEW SECTION */}
+      {showPlans && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 animate-in slide-in-from-top-4 duration-500">
+          {subscriptionPlans.map((plan) => (
+            <Card key={plan.name} className={`bg-card/40 border-border/20 rounded-[3rem] overflow-hidden transform-gpu transition-all hover:scale-[1.02] ${plan.active ? 'ring-2 ring-app-golden' : ''}`}>
+              <div className={`h-3 w-full ${plan.color}`}></div>
+              <CardHeader className="p-10 pb-6 text-center">
+                <Badge className={`${plan.color} ${plan.textColor} font-black italic uppercase text-[10px] px-4 py-1.5 rounded-full mb-4 mx-auto w-fit`}>
+                  {plan.badge}
+                </Badge>
+                <CardTitle className="text-4xl font-black italic tracking-tighter uppercase mb-2">{plan.name}</CardTitle>
+                <div className="flex items-baseline justify-center gap-1">
+                  <span className="text-5xl font-black tracking-tighter italic">{plan.price}</span>
+                  <span className="text-muted-foreground font-bold uppercase text-xs">/ {plan.period}</span>
+                </div>
+              </CardHeader>
+              <CardContent className="p-10 pt-0 space-y-8">
+                <div className="space-y-4">
+                  {plan.features.map((feature, i) => (
+                    <div key={i} className="flex items-center gap-4 group">
+                      <div className={`p-1 rounded-full ${plan.color} ${plan.textColor} opacity-80 group-hover:opacity-100 transition-opacity`}>
+                        <CheckCircle2 className="w-4 h-4" />
+                      </div>
+                      <span className="text-sm font-bold text-muted-foreground group-hover:text-foreground transition-colors">{feature}</span>
+                    </div>
+                  ))}
+                </div>
+                <Button className={`w-full h-16 rounded-3xl font-black italic uppercase text-lg tracking-tighter shadow-2xl transition-all ${plan.active ? 'bg-app-golden text-black hover:bg-app-golden/90' : 'bg-app-blue text-white hover:bg-app-blue/90'}`}>
+                  {plan.active ? <ShieldCheck className="w-6 h-6 mr-2" /> : <Zap className="w-6 h-6 mr-2" />}
+                  {plan.cta}
+                </Button>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {/* Relative Performance Chart */}
       <Card className="bg-card/40 border-border/20 rounded-[2.5rem] overflow-hidden transform-gpu">
         <CardHeader className="bg-muted/10 border-b border-border/10 p-8">
           <div className="flex items-center gap-3">
@@ -285,7 +375,7 @@ export default function PremiumPage() {
           <CardContent className="space-y-4">
             <div className="p-4 bg-app-green/10 border border-app-green/10 rounded-2xl">
               <p className="text-sm font-bold">Confirmation Signal</p>
-              <p className="text-xs text-muted-foreground mt-1 font-medium italic">High probability is only confirmed when Price Move matches OI increase > 5%.</p>
+              <p className="text-xs text-muted-foreground mt-1 font-medium italic">High probability is only confirmed when Price Move matches OI increase &gt; 5%.</p>
             </div>
           </CardContent>
         </Card>
