@@ -17,7 +17,10 @@ import {
   TrendingUp,
   CheckCircle2,
   Lock,
-  ArrowRight
+  ArrowRight,
+  QrCode,
+  Copy,
+  Wallet
 } from "lucide-react"
 import { 
   Table, 
@@ -40,10 +43,24 @@ import {
   CartesianGrid 
 } from "recharts"
 import { useState, useMemo } from "react"
+import { useToast } from "@/hooks/use-toast"
 
 export default function PremiumPage() {
+  const { toast } = useToast()
   const [loading, setLoading] = useState(false)
   const [showPlans, setShowPlans] = useState(false)
+  const [showPayment, setShowPayment] = useState(false)
+  const [selectedPlan, setSelectedPlan] = useState<{name: string, price: string} | null>(null)
+
+  const upiId = "yourname@upi" // Replace with your actual UPI ID
+
+  const handleCopyUpi = () => {
+    navigator.clipboard.writeText(upiId)
+    toast({
+      title: "UPI ID Copied",
+      description: "You can now paste it into your payment app.",
+    })
+  }
 
   // Join Top Picks with full Stock data for comparison
   const comparedStocks = useMemo(() => {
@@ -78,8 +95,8 @@ export default function PremiumPage() {
         "Personalized Surveillance Radar",
         "Priority Alpha Signal Notifications"
       ],
-      cta: "Current Active Tier",
-      active: true
+      cta: "Upgrade to Pro Premium",
+      active: false
     },
     {
       name: "Pro",
@@ -96,10 +113,16 @@ export default function PremiumPage() {
         "Standard Screener Filters",
         "Email Alert Summaries"
       ],
-      cta: "Switch to Pro Plan",
+      cta: "Upgrade to Pro",
       active: false
     }
   ]
+
+  const initiatePayment = (plan: {name: string, price: string}) => {
+    setSelectedPlan(plan)
+    setShowPayment(true)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   return (
     <div className="space-y-8 pb-20 animate-in fade-in duration-500">
@@ -137,8 +160,62 @@ export default function PremiumPage() {
         </div>
       </div>
 
-      {/* Subscription Tiers UI - NEW SECTION */}
-      {showPlans && (
+      {/* UPI Payment Modal/Section */}
+      {showPayment && selectedPlan && (
+        <Card className="bg-app-dark border-app-golden/40 rounded-[3rem] overflow-hidden transform-gpu animate-in zoom-in-95 duration-500 shadow-2xl shadow-app-golden/10 max-w-2xl mx-auto">
+          <div className="h-3 w-full bg-app-golden"></div>
+          <CardHeader className="p-10 text-center">
+            <div className="bg-app-golden/20 w-16 h-16 rounded-3xl flex items-center justify-center mx-auto mb-6">
+              <Wallet className="w-8 h-8 text-app-golden" />
+            </div>
+            <CardTitle className="text-3xl font-black italic tracking-tighter uppercase mb-2">Secure Payment Terminal</CardTitle>
+            <p className="text-muted-foreground font-medium">You are subscribing to <span className="text-app-golden font-black">{selectedPlan.name}</span> for <span className="text-white font-black">{selectedPlan.price}</span></p>
+          </CardHeader>
+          <CardContent className="p-10 pt-0 space-y-8 text-center">
+            <div className="bg-white/5 border border-white/10 rounded-[2rem] p-8 space-y-6">
+              <div className="flex flex-col items-center gap-4">
+                <div className="bg-white p-4 rounded-3xl">
+                  {/* QR Code Placeholder */}
+                  <div className="w-48 h-48 bg-muted/20 flex flex-col items-center justify-center border-2 border-dashed border-muted">
+                    <QrCode className="w-12 h-12 text-muted mb-2" />
+                    <span className="text-[10px] font-black uppercase text-muted">Scan to Pay</span>
+                  </div>
+                </div>
+                <div className="space-y-2 w-full">
+                  <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Merchant UPI ID</p>
+                  <div className="flex items-center justify-between bg-black/40 border border-white/10 rounded-2xl p-4">
+                    <code className="text-app-golden font-black italic">{upiId}</code>
+                    <Button variant="ghost" size="icon" onClick={handleCopyUpi} className="hover:bg-app-golden/20 text-app-golden">
+                      <Copy className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground font-medium italic">
+                *After payment, please send the transaction screenshot to our Instagram or Blog for instant activation.
+              </p>
+            </div>
+            <div className="flex flex-col gap-3">
+              <Button 
+                onClick={() => setShowPayment(false)}
+                className="w-full h-14 rounded-2xl bg-app-golden text-black font-black italic uppercase tracking-tighter hover:bg-app-golden/90"
+              >
+                Payment Completed
+              </Button>
+              <Button 
+                variant="ghost" 
+                onClick={() => setShowPayment(false)}
+                className="text-muted-foreground font-bold hover:text-white"
+              >
+                Cancel Transaction
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Subscription Tiers UI */}
+      {showPlans && !showPayment && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 animate-in slide-in-from-top-4 duration-500">
           {subscriptionPlans.map((plan) => (
             <Card key={plan.name} className={`bg-card/40 border-border/20 rounded-[3rem] overflow-hidden transform-gpu transition-all hover:scale-[1.02] ${plan.active ? 'ring-2 ring-app-golden' : ''}`}>
@@ -164,7 +241,10 @@ export default function PremiumPage() {
                     </div>
                   ))}
                 </div>
-                <Button className={`w-full h-16 rounded-3xl font-black italic uppercase text-lg tracking-tighter shadow-2xl transition-all ${plan.active ? 'bg-app-golden text-black hover:bg-app-golden/90' : 'bg-app-blue text-white hover:bg-app-blue/90'}`}>
+                <Button 
+                  onClick={() => initiatePayment(plan)}
+                  className={`w-full h-16 rounded-3xl font-black italic uppercase text-lg tracking-tighter shadow-2xl transition-all ${plan.active ? 'bg-app-golden text-black hover:bg-app-golden/90' : 'bg-app-blue text-white hover:bg-app-blue/90'}`}
+                >
                   {plan.active ? <ShieldCheck className="w-6 h-6 mr-2" /> : <Zap className="w-6 h-6 mr-2" />}
                   {plan.cta}
                 </Button>
