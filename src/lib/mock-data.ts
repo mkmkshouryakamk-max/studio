@@ -240,3 +240,13 @@ export const getFocusedOptionChain = (spot: number): OptionStrike[] => {
   }
   return strikes;
 };
+
+// Mock historical performance data for the relative performance chart (Top 5 Picks)
+export const PERFORMANCE_CHART_DATA = Array.from({ length: 30 }, (_, i) => ({
+  date: `D-${29 - i}`,
+  HAL: 100 + Math.sin(i / 5) * 15 + i * 1.5,
+  SBIN: 100 + Math.cos(i / 4) * 10 + i * 0.8,
+  RELIANCE: 100 + Math.sin(i / 6) * 8 + i * 1.2,
+  TCS: 100 + Math.cos(i / 5) * 12 + i * 0.5,
+  COALINDIA: 100 + Math.sin(i / 4) * 20 + i * 2.1,
+}));

@@ -1,22 +1,20 @@
 
 "use client"
 
-import { TOP_PICKS, MOCK_STOCKS } from "@/lib/mock-data"
+import { TOP_PICKS, MOCK_STOCKS, PERFORMANCE_CHART_DATA } from "@/lib/mock-data"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { 
   ShieldCheck, 
-  Target, 
   Zap, 
-  ArrowUpRight,
-  TrendingUp,
   Sparkles,
   ShieldAlert,
   Loader2,
   Scale,
-  CheckCircle2,
-  BarChart4
+  BarChart4,
+  LineChart as LineChartIcon,
+  TrendingUp
 } from "lucide-react"
 import { 
   Table, 
@@ -26,6 +24,19 @@ import {
   TableHeader, 
   TableRow 
 } from "@/components/ui/table"
+import { 
+  ChartContainer, 
+  ChartTooltip, 
+  ChartTooltipContent 
+} from "@/components/ui/chart"
+import { 
+  Line, 
+  LineChart, 
+  XAxis, 
+  YAxis, 
+  CartesianGrid, 
+  ResponsiveContainer 
+} from "recharts"
 import { useState, useMemo } from "react"
 
 export default function PremiumPage() {
@@ -38,6 +49,14 @@ export default function PremiumPage() {
       return { ...pick, ...fullData };
     });
   }, []);
+
+  const chartConfig = {
+    HAL: { label: "HAL", color: "#3d95ff" },
+    SBIN: { label: "SBIN", color: "#2ed92e" },
+    RELIANCE: { label: "RELIANCE", color: "#f2cd0d" },
+    TCS: { label: "TCS", color: "#e54c4c" },
+    COALINDIA: { label: "COALINDIA", color: "#2eb2cd" },
+  }
 
   return (
     <div className="space-y-8 pb-20 animate-in fade-in duration-500">
@@ -64,6 +83,55 @@ export default function PremiumPage() {
           REFRESH AI MODELS
         </Button>
       </div>
+
+      {/* Relative Performance Chart - NEW FEATURE */}
+      <Card className="bg-card/40 border-border/20 rounded-[2.5rem] overflow-hidden transform-gpu">
+        <CardHeader className="bg-muted/10 border-b border-border/10 p-8">
+          <div className="flex items-center gap-3">
+            <div className="p-3 bg-app-golden/20 rounded-2xl">
+              <LineChartIcon className="w-6 h-6 text-app-golden" />
+            </div>
+            <div>
+              <CardTitle className="text-xl font-black italic tracking-tighter uppercase">Relative Performance Matrix</CardTitle>
+              <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mt-1">30-Day Normalized Institutional Pulse (Base 100)</p>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="p-8">
+          <div className="h-[400px] w-full">
+            <ChartContainer config={chartConfig} className="h-full w-full">
+              <LineChart data={PERFORMANCE_CHART_DATA} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(255,255,255,0.05)" />
+                <XAxis 
+                  dataKey="date" 
+                  axisLine={false} 
+                  tickLine={false} 
+                  tick={{ fontSize: 10, fill: '#888' }}
+                  interval={5}
+                />
+                <YAxis 
+                  hide={true} 
+                  domain={['dataMin - 5', 'dataMax + 5']} 
+                />
+                <ChartTooltip content={<ChartTooltipContent />} />
+                <Line type="monotone" dataKey="HAL" stroke={chartConfig.HAL.color} strokeWidth={3} dot={false} animationDuration={1500} />
+                <Line type="monotone" dataKey="SBIN" stroke={chartConfig.SBIN.color} strokeWidth={3} dot={false} animationDuration={1500} />
+                <Line type="monotone" dataKey="RELIANCE" stroke={chartConfig.RELIANCE.color} strokeWidth={3} dot={false} animationDuration={1500} />
+                <Line type="monotone" dataKey="TCS" stroke={chartConfig.TCS.color} strokeWidth={3} dot={false} animationDuration={1500} />
+                <Line type="monotone" dataKey="COALINDIA" stroke={chartConfig.COALINDIA.color} strokeWidth={3} dot={false} animationDuration={1500} />
+              </LineChart>
+            </ChartContainer>
+          </div>
+          <div className="flex flex-wrap justify-center gap-6 mt-8">
+            {Object.entries(chartConfig).map(([key, config]) => (
+              <div key={key} className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: config.color }}></div>
+                <span className="text-[10px] font-black uppercase italic text-muted-foreground">{key}</span>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Comparison Terminal - Pro Exclusive */}
       <Card className="bg-card/40 border-border/20 rounded-[2.5rem] overflow-hidden transform-gpu">
