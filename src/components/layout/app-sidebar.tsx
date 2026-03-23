@@ -1,20 +1,18 @@
+
 "use client"
 
 import * as React from "react"
 import {
   LayoutDashboard,
   Search,
-  Star,
+  Layers,
   Zap,
   ShieldCheck,
-  TrendingUp,
-  BarChart3,
-  Settings,
-  LogOut,
   SignalHigh,
   User as UserIcon,
   LogIn,
-  Layers
+  LogOut,
+  LineChart
 } from "lucide-react"
 
 import {
@@ -35,12 +33,11 @@ import { useUser, useAuth } from "@/firebase"
 import { signOut } from "firebase/auth"
 
 const navItems = [
-  { name: "Terminal", icon: LayoutDashboard, href: "/" },
-  { name: "Option Chain", icon: Layers, href: "/options" },
-  { name: "Screener", icon: Search, href: "/screener" },
-  { name: "Watchlist", icon: Star, href: "/watchlist" },
-  { name: "Market Signals", icon: Zap, href: "/signals" },
-  { name: "Institutional AI", icon: ShieldCheck, href: "/premium", premium: true },
+  { name: "Dashboard", icon: LayoutDashboard, href: "/" },
+  { name: "Stocks", icon: Search, href: "/stocks" },
+  { name: "Options", icon: Layers, href: "/options" },
+  { name: "Indices", icon: LineChart, href: "/indices" },
+  { name: "Premium", icon: ShieldCheck, href: "/premium", premium: true },
 ]
 
 export function AppSidebar() {
@@ -55,7 +52,7 @@ export function AppSidebar() {
   }
 
   return (
-    <Sidebar className="bg-dark-app border-r border-border/40">
+    <Sidebar className="bg-app-dark border-r border-border/40">
       <SidebarHeader className="p-6">
         <Link href="/" className="flex items-center gap-3 font-black text-2xl tracking-tighter text-app-blue italic">
           <div className="bg-app-blue p-1.5 rounded-xl shadow-lg shadow-app-blue/20">
@@ -73,7 +70,7 @@ export function AppSidebar() {
                 isActive={pathname === item.href}
                 className={`py-7 px-4 rounded-xl transition-all ${
                   pathname === item.href
-                    ? "bg-app-blue/10 text-app-blue shadow-[0_0_20px_rgba(61,149,255,0.05)]"
+                    ? "bg-app-blue/10 text-app-blue"
                     : "hover:bg-muted/30"
                 }`}
               >
@@ -81,7 +78,7 @@ export function AppSidebar() {
                   <item.icon className={`w-6 h-6 ${pathname === item.href ? "text-app-blue" : "text-muted-foreground"}`} />
                   <span className="font-bold text-base tracking-tight">{item.name}</span>
                   {item.premium && (
-                    <span className="ml-auto bg-app-golden px-2 py-0.5 rounded-lg text-[10px] font-black text-black uppercase tracking-wider">
+                    <span className="ml-auto bg-app-golden px-2 py-0.5 rounded-lg text-[10px] font-black text-black uppercase">
                       Pro
                     </span>
                   )}
@@ -90,28 +87,6 @@ export function AppSidebar() {
             </SidebarMenuItem>
           ))}
         </SidebarMenu>
-
-        <SidebarSeparator className="my-8 mx-6 opacity-20" />
-
-        <div className="px-8 py-2">
-          <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em] mb-6">
-            Institutional Data
-          </p>
-          <SidebarMenu className="gap-2">
-            <SidebarMenuItem>
-              <SidebarMenuButton className="hover:bg-muted/30 py-6 px-4 rounded-xl transition-all">
-                <TrendingUp className="w-5 h-5 mr-3 text-app-green" />
-                <span className="font-bold">Technical Confluence</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton className="hover:bg-muted/30 py-6 px-4 rounded-xl transition-all">
-                <BarChart3 className="w-5 h-5 mr-3 text-app-blue" />
-                <span className="font-bold">Derivatives Analytics</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </div>
       </SidebarContent>
       <SidebarFooter className="p-6">
         {user ? (
@@ -120,15 +95,12 @@ export function AppSidebar() {
               <div className="w-10 h-10 bg-app-blue/20 rounded-xl flex items-center justify-center">
                 <UserIcon className="w-6 h-6 text-app-blue" />
               </div>
-              <div>
+              <div className="truncate">
                 <p className="text-[10px] font-black text-app-blue uppercase tracking-widest leading-none mb-1">Analyst</p>
-                <p className="text-sm font-black truncate max-w-[120px]">{user.email || "Guest Analyst"}</p>
+                <p className="text-sm font-black truncate">{user.email || "Guest"}</p>
               </div>
             </div>
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-black text-muted-foreground uppercase">Tier</span>
-              <Badge className="bg-app-golden text-black text-[10px] font-black uppercase tracking-tighter rounded-md">Pro Premium</Badge>
-            </div>
+            <Badge className="w-full justify-center bg-app-golden text-black text-[10px] font-black uppercase">Pro Premium</Badge>
           </div>
         ) : (
           <Link href="/login" className="w-full mb-6">
@@ -138,25 +110,15 @@ export function AppSidebar() {
           </Link>
         )}
         
-        <SidebarMenu className="gap-2">
-          <SidebarMenuItem>
-            <SidebarMenuButton className="hover:bg-muted/30 py-6 px-4 rounded-xl transition-all">
-              <Settings className="w-5 h-5 mr-3 text-muted-foreground" />
-              <span className="font-bold">Settings</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          {user && (
-            <SidebarMenuItem>
-              <SidebarMenuButton 
-                onClick={handleLogout}
-                className="text-app-red hover:bg-app-red/10 py-6 px-4 rounded-xl transition-all"
-              >
-                <LogOut className="w-5 h-5 mr-3" />
-                <span className="font-bold">Terminal Exit</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          )}
-        </SidebarMenu>
+        {user && (
+          <Button 
+            onClick={handleLogout}
+            variant="ghost"
+            className="w-full text-app-red hover:bg-app-red/10 h-12 rounded-2xl font-bold"
+          >
+            <LogOut className="w-5 h-5 mr-3" /> Terminal Exit
+          </Button>
+        )}
       </SidebarFooter>
     </Sidebar>
   )
