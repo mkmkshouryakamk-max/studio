@@ -1,6 +1,7 @@
+
 "use client"
 
-import { useParams } from "next/navigation"
+import { useParams, notFound, useRouter } from "next/navigation"
 import { MOCK_STOCKS, Stock } from "@/lib/mock-data"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -24,7 +25,6 @@ import {
   TrendingUp,
   TrendingDown,
   Loader2,
-  BarChart4,
   Briefcase,
   Zap,
   Target,
@@ -33,15 +33,16 @@ import {
 import Link from "next/link"
 import { useState, useEffect } from "react"
 import { useUser } from "@/firebase"
-import { useRouter } from "next/navigation"
 
 export default function StockDetailPage() {
-  const { symbol } = useParams()
+  const params = useParams()
+  const symbol = params?.symbol as string
   const router = useRouter()
   const { user, isUserLoading } = useUser()
   const [loading, setLoading] = useState(true)
 
-  const stock = MOCK_STOCKS.find(s => s.symbol === symbol)
+  // Case-insensitive lookup to prevent 404s on lowercase URL inputs
+  const stock = MOCK_STOCKS.find(s => s.symbol.toUpperCase() === symbol?.toUpperCase())
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -59,7 +60,10 @@ export default function StockDetailPage() {
     )
   }
 
-  if (!stock) return <div className="p-8 text-center text-xl font-bold">Stock Not Found</div>
+  // Trigger professional Next.js 404 if stock doesn't exist
+  if (!stock) {
+    notFound()
+  }
 
   const checklistItems = [
     "Price > ₹700 (Strict Filter)",
@@ -209,7 +213,7 @@ export default function StockDetailPage() {
                     </p>
                   </div>
                   <div className="bg-app-golden/20 p-4 rounded-2xl">
-                    <BarChart4 className="w-8 h-8 text-app-golden" />
+                    <Database className="w-8 h-8 text-app-golden" />
                   </div>
                 </div>
                 <div className="space-y-4">

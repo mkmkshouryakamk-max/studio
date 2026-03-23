@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState } from "react"
@@ -5,8 +6,9 @@ import { MOCK_STOCKS, Stock } from "@/lib/mock-data"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
-import { CheckCircle2, Lock, Filter, Search, ArrowUpRight, ArrowDownRight, Info } from "lucide-react"
+import { CheckCircle2, Lock, Search, ArrowUpRight, ArrowDownRight, Info, ExternalLink } from "lucide-react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import Link from "next/link"
 
 export default function ScreenerPage() {
   const [search, setSearch] = useState("")
@@ -30,7 +32,7 @@ export default function ScreenerPage() {
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input 
-              placeholder="Search symbol..." 
+              placeholder="Search symbol (e.g. RELIANCE)..." 
               className="pl-9 bg-card/40 border-border/20"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -43,21 +45,27 @@ export default function ScreenerPage() {
               <span className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Signal</span>
             </div>
             <div className="flex-1 overflow-y-auto custom-scrollbar">
-              {filteredStocks.map((stock) => (
-                <button
-                  key={stock.symbol}
-                  onClick={() => setSelectedStock(stock)}
-                  className={`w-full p-4 flex items-center justify-between hover:bg-muted/30 transition-colors border-b border-border/10 last:border-0 ${selectedStock.symbol === stock.symbol ? 'bg-app-blue/5 border-l-4 border-l-app-blue' : ''}`}
-                >
-                  <div className="text-left">
-                    <p className="font-bold leading-none">{stock.symbol}</p>
-                    <p className="text-xs text-muted-foreground mt-1">₹{stock.price.toFixed(2)}</p>
-                  </div>
-                  <Badge className={`${stock.signal === 'Buy' ? 'bg-app-green/10 text-app-green' : stock.signal === 'Sell' ? 'bg-app-red/10 text-app-red' : 'bg-muted text-muted-foreground'} border-none uppercase text-[10px]`}>
-                    {stock.signal}
-                  </Badge>
-                </button>
-              ))}
+              {filteredStocks.length > 0 ? (
+                filteredStocks.map((stock) => (
+                  <button
+                    key={stock.symbol}
+                    onClick={() => setSelectedStock(stock)}
+                    className={`w-full p-4 flex items-center justify-between hover:bg-muted/30 transition-colors border-b border-border/10 last:border-0 ${selectedStock.symbol === stock.symbol ? 'bg-app-blue/5 border-l-4 border-l-app-blue' : ''}`}
+                  >
+                    <div className="text-left">
+                      <p className="font-bold leading-none">{stock.symbol}</p>
+                      <p className="text-xs text-muted-foreground mt-1">₹{stock.price.toFixed(2)}</p>
+                    </div>
+                    <Badge className={`${stock.signal === 'Buy' ? 'bg-app-green/10 text-app-green' : stock.signal === 'Sell' ? 'bg-app-red/10 text-app-red' : 'bg-muted text-muted-foreground'} border-none uppercase text-[10px]`}>
+                      {stock.signal}
+                    </Badge>
+                  </button>
+                ))
+              ) : (
+                <div className="p-8 text-center text-muted-foreground italic">
+                  No stocks found matching "{search}"
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -66,9 +74,16 @@ export default function ScreenerPage() {
         <div className="lg:col-span-8 space-y-6">
           <Card className="bg-card/50 border-border/40 overflow-hidden">
             <div className="p-6 border-b border-border/20 flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <h2 className="text-2xl font-bold">{selectedStock.symbol}</h2>
-                <p className="text-muted-foreground">{selectedStock.name}</p>
+              <div className="flex items-center gap-4">
+                <div>
+                  <h2 className="text-2xl font-bold">{selectedStock.symbol}</h2>
+                  <p className="text-muted-foreground">{selectedStock.name}</p>
+                </div>
+                <Link href={`/stocks/${selectedStock.symbol}`}>
+                  <button className="text-[10px] font-black uppercase text-app-blue flex items-center gap-1 hover:underline">
+                    Full Analysis <ExternalLink className="w-3 h-3" />
+                  </button>
+                </Link>
               </div>
               <div className="flex items-center gap-6">
                  <div className="text-right">
