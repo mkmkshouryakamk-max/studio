@@ -218,7 +218,9 @@ export const MOCK_STOCKS: Stock[] = [
     ownership: 'Government',
     optionsInsight: 'Short Covering Observed',
     strategy: '440 CE',
-    confidence: 80
+    confidence: 80,
+    fundamentals: { pe: '8.4', pb: '2.1', roe: '42.1%', debtToEquity: '0.12' },
+    derivatives: { oiChange: '+5%', pcr: 0.95, maxPain: 430, volatility: 'Low' }
   },
   {
     symbol: 'BEL',
@@ -240,51 +242,9 @@ export const MOCK_STOCKS: Stock[] = [
     riskLevel: 'Low',
     signal: 'Buy',
     ownership: 'Government',
-    optionsInsight: 'Put Writing at 210'
-  },
-  {
-    symbol: 'INFY',
-    name: 'Infosys Ltd',
-    price: 1612.40,
-    change: -12.40,
-    changePercent: -0.76,
-    sector: 'IT',
-    marketCap: '6.7T',
-    volume: '4.5M',
-    deliveryPercent: 61.2,
-    trendScore: 72,
-    technicalScore: 70,
-    fundamentalScore: 88,
-    rsi: 52,
-    ema20: 1630,
-    ema50: 1620,
-    ema200: 1550,
-    riskLevel: 'Medium',
-    signal: 'Avoid',
-    ownership: 'Private',
-    optionsInsight: 'Short Buildup Observed'
-  },
-  {
-    symbol: 'GAIL',
-    name: 'GAIL (India) Ltd',
-    price: 188.40,
-    change: 4.20,
-    changePercent: 2.28,
-    sector: 'Energy',
-    marketCap: '1.2T',
-    volume: '18M',
-    deliveryPercent: 49.2,
-    trendScore: 84,
-    technicalScore: 82,
-    fundamentalScore: 78,
-    rsi: 62,
-    ema20: 182,
-    ema50: 178,
-    ema200: 165,
-    riskLevel: 'Low',
-    signal: 'Buy',
-    ownership: 'Government',
-    optionsInsight: 'Long Unwinding'
+    optionsInsight: 'Put Writing at 210',
+    fundamentals: { pe: '32.1', pb: '6.4', roe: '22.5%', debtToEquity: '0.00' },
+    derivatives: { oiChange: '+18%', pcr: 1.55, maxPain: 210, volatility: 'Medium' }
   }
 ];
 
