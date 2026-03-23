@@ -14,7 +14,8 @@ import {
   LogOut,
   LineChart,
   Instagram,
-  BookText
+  BookText,
+  Code
 } from "lucide-react"
 
 import {
@@ -143,6 +144,13 @@ export function AppSidebar() {
             <LogOut className="w-5 h-5 mr-3" /> Terminal Exit
           </Button>
         )}
+
+        <div className="pt-4 border-t border-border/10 text-center">
+          <p className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.2em] flex items-center justify-center gap-2">
+            <Code className="w-3 h-3 text-app-blue" />
+            Developed by <span className="text-app-blue">Shourya</span>
+          </p>
+        </div>
       </SidebarFooter>
     </Sidebar>
   )
