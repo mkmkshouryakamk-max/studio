@@ -16,7 +16,10 @@ import {
   Globe,
   ArrowUpCircle,
   ArrowDownCircle,
-  Zap
+  Zap,
+  Target,
+  ShieldCheck,
+  Activity
 } from "lucide-react"
 import Link from "next/link"
 import { useUser } from "@/firebase"
@@ -30,6 +33,7 @@ export default function Dashboard() {
   
   const psuStocks = MOCK_STOCKS.filter(s => s.ownership === 'PSU')
   const privateStocks = MOCK_STOCKS.filter(s => s.ownership === 'Private')
+  const scalpingStocks = MOCK_STOCKS.filter(s => s.scalpingInfo)
   
   const topGainers = [...MOCK_STOCKS]
     .sort((a, b) => b.changePercent - a.changePercent)
@@ -56,7 +60,7 @@ export default function Dashboard() {
   if (!user) return null
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-8 animate-in fade-in duration-500 pb-20">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <h1 className="text-4xl font-black italic tracking-tighter">MARKET TERMINAL</h1>
@@ -97,6 +101,54 @@ export default function Dashboard() {
             </CardContent>
           </Card>
         ))}
+      </div>
+
+      {/* INTRADAY SCALPING RADAR */}
+      <div className="space-y-4">
+        <div className="flex items-center gap-2 px-2">
+          <Zap className="w-5 h-5 text-app-golden animate-pulse" />
+          <h2 className="text-xl font-black italic tracking-tight uppercase">Intraday Scalping Radar</h2>
+          <Badge className="bg-app-golden/20 text-app-golden border-none uppercase text-[10px] font-bold">Active Signals</Badge>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          {scalpingStocks.map((stock) => (
+            <Card key={stock.symbol} className="bg-card/40 border-border/20 group hover:border-app-golden/40 transition-all overflow-hidden rounded-2xl">
+              <div className="h-1 w-full bg-app-golden/30 group-hover:bg-app-golden transition-colors"></div>
+              <CardContent className="p-5 space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-lg font-black italic leading-none">{stock.symbol}</p>
+                    <p className="text-[10px] font-bold text-muted-foreground uppercase mt-1 tracking-wider">{stock.sector}</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-black text-sm tracking-tight">₹{stock.price.toFixed(2)}</p>
+                    <p className="text-[9px] font-bold text-app-green">+{stock.changePercent}%</p>
+                  </div>
+                </div>
+                
+                <div className="grid grid-cols-3 gap-2 py-3 border-y border-border/10">
+                  <div className="text-center">
+                    <p className="text-[8px] font-bold text-muted-foreground uppercase">Entry</p>
+                    <p className="text-xs font-black text-app-blue italic">₹{stock.scalpingInfo?.entry}</p>
+                  </div>
+                  <div className="text-center border-x border-border/10">
+                    <p className="text-[8px] font-bold text-muted-foreground uppercase">Target</p>
+                    <p className="text-xs font-black text-app-green italic">₹{stock.scalpingInfo?.target}</p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-[8px] font-bold text-muted-foreground uppercase">SL</p>
+                    <p className="text-xs font-black text-app-red italic">₹{stock.scalpingInfo?.stopLoss}</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 text-[10px] font-medium text-muted-foreground italic leading-tight">
+                  <Activity className="w-3 h-3 text-app-golden shrink-0" />
+                  {stock.scalpingInfo?.logic}
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

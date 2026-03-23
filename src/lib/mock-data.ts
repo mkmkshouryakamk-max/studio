@@ -31,6 +31,12 @@ export interface Stock {
   tier: 'Free' | 'Pro' | 'Pro Premium';
   isFnO: boolean;
   ownership: 'PSU' | 'Private';
+  scalpingInfo?: {
+    entry: number;
+    target: number;
+    stopLoss: number;
+    logic: string;
+  };
   fundamentals?: {
     pe: number;
     pb: number;
@@ -90,6 +96,7 @@ export const MOCK_STOCKS: Stock[] = [
     tier: 'Free', 
     isFnO: true, 
     ownership: 'Private',
+    scalpingInfo: { entry: 2950, target: 2975, stopLoss: 2935, logic: 'VWAP Breakout + Volume Surge' },
     fundamentals: { pe: 28.4, pb: 2.1, roe: '12.5%', debtToEquity: 0.38, promoterHolding: '50.3%', divYield: '0.34%' },
     derivatives: { oiChange: '+4.2%', pcr: 1.15, maxPain: '2900', volatility: 'Low' },
     optionChain: generateOptionChain(2945.50)
@@ -124,6 +131,7 @@ export const MOCK_STOCKS: Stock[] = [
     tier: 'Free', 
     isFnO: true, 
     ownership: 'Private',
+    scalpingInfo: { entry: 930, target: 948, stopLoss: 918, logic: 'BOS + FVG Fill' },
     fundamentals: { pe: 12.4, pb: 4.2, roe: '32.5%', debtToEquity: 1.12, promoterHolding: '46.4%', divYield: '0.22%' },
     derivatives: { oiChange: '+18.4%', pcr: 1.54, maxPain: '900', volatility: 'High' },
     optionChain: generateOptionChain(925.40)
@@ -141,6 +149,7 @@ export const MOCK_STOCKS: Stock[] = [
     tier: 'Pro', 
     isFnO: true, 
     ownership: 'Private',
+    scalpingInfo: { entry: 1125, target: 1142, stopLoss: 1115, logic: 'Order Block Retest' },
     fundamentals: { pe: 17.5, pb: 3.1, roe: '18.4%', debtToEquity: 0.72, promoterHolding: '0.0%', divYield: '0.89%' },
     derivatives: { oiChange: '+8.4%', pcr: 1.24, maxPain: '1100', volatility: 'Low' },
     optionChain: generateOptionChain(1120.45)
@@ -161,6 +170,41 @@ export const MOCK_STOCKS: Stock[] = [
     fundamentals: { pe: 15.2, pb: 1.4, roe: '11.8%', debtToEquity: 1.45, promoterHolding: '51.1%', divYield: '2.17%' },
     derivatives: { oiChange: '+12.5%', pcr: 1.42, maxPain: '330', volatility: 'Low' },
     optionChain: generateOptionChain(345.20)
+  },
+  { 
+    symbol: 'ONGC', 
+    name: 'Oil & Natural Gas Corp', 
+    price: 275.50, 
+    change: 8.40, 
+    changePercent: 3.14, 
+    volume: '22.1M', 
+    marketCap: '3.4T', 
+    sector: 'Energy', 
+    signal: 'Buy', 
+    tier: 'Free', 
+    isFnO: true, 
+    ownership: 'PSU',
+    scalpingInfo: { entry: 277, target: 284, stopLoss: 272, logic: 'Gap Up + High Volume Support' },
+    fundamentals: { pe: 8.4, pb: 0.9, roe: '14.2%', debtToEquity: 0.42, promoterHolding: '58.9%', divYield: '4.2%' },
+    derivatives: { oiChange: '+5.2%', pcr: 1.12, maxPain: '270', volatility: 'Moderate' },
+    optionChain: generateOptionChain(275.50)
+  },
+  { 
+    symbol: 'HDFCBANK', 
+    name: 'HDFC Bank Ltd', 
+    price: 1445.20, 
+    change: -22.50, 
+    changePercent: -1.53, 
+    volume: '18.5M', 
+    marketCap: '10.9T', 
+    sector: 'Financial Services', 
+    signal: 'Sell', 
+    tier: 'Free', 
+    isFnO: true, 
+    ownership: 'Private',
+    fundamentals: { pe: 18.2, pb: 2.8, roe: '17.1%', debtToEquity: 0.84, promoterHolding: '0.0%', divYield: '1.3%' },
+    derivatives: { oiChange: '-4.2%', pcr: 0.78, maxPain: '1460', volatility: 'Moderate' },
+    optionChain: generateOptionChain(1445.20)
   }
 ];
 
