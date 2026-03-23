@@ -99,10 +99,13 @@
 /* Performance optimizations */
 .transform-gpu {
   transform: translate3d(0,0,0);
+  backface-visibility: hidden;
+  perspective: 1000px;
 }
 
 .custom-scrollbar::-webkit-scrollbar {
   width: 4px;
+  height: 4px;
 }
 .custom-scrollbar::-webkit-scrollbar-track {
   background: transparent;
@@ -113,4 +116,10 @@
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: rgba(61, 149, 255, 0.3);
+}
+
+/* Optimize transitions */
+.transition-all {
+  transition-duration: 200ms !important;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1) !important;
 }

@@ -1,6 +1,7 @@
 
 "use client"
 
+import { useMemo, useEffect } from "react"
 import { INDICES, INSTITUTIONAL_DAILY, MOCK_STOCKS } from "@/lib/mock-data"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -16,7 +17,6 @@ import {
 } from "lucide-react"
 import { useUser } from "@/firebase"
 import { useRouter } from "next/navigation"
-import { useEffect } from "react"
 
 export default function Dashboard() {
   const { user, isUserLoading } = useUser()
@@ -28,10 +28,21 @@ export default function Dashboard() {
     }
   }, [user, isUserLoading, router])
 
+  // Memoize heavy filtering operations for performance
+  const topGainers = useMemo(() => 
+    MOCK_STOCKS.filter(s => s.trendScore > 80).sort((a, b) => b.changePercent - a.changePercent),
+    []
+  );
+
+  const topLosers = useMemo(() => 
+    MOCK_STOCKS.filter(s => s.trendScore < 60).sort((a, b) => a.changePercent - b.changePercent),
+    []
+  );
+
   if (isUserLoading || !user) return null
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500 pb-20">
+    <div className="space-y-8 animate-in fade-in duration-500 pb-20 transform-gpu">
       <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <h1 className="text-4xl font-black italic tracking-tighter">MARKET TERMINAL</h1>
@@ -48,7 +59,7 @@ export default function Dashboard() {
       {/* Index Summary */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {INDICES.map((idx) => (
-          <Card key={idx.name} className="bg-card/40 border-border/30 backdrop-blur-sm hover:border-app-blue/30 transition-all cursor-pointer group">
+          <Card key={idx.name} className="bg-card/40 border-border/30 backdrop-blur-sm hover:border-app-blue/30 transition-all cursor-pointer group transform-gpu active:scale-95">
             <CardContent className="p-6">
               <div className="flex justify-between items-start">
                 <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{idx.name}</p>
@@ -73,7 +84,7 @@ export default function Dashboard() {
 
       {/* Institutional Tracker & Net Sentiment */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card className="lg:col-span-2 bg-app-blue/5 border-app-blue/30 backdrop-blur-md rounded-3xl overflow-hidden">
+        <Card className="lg:col-span-2 bg-app-blue/5 border-app-blue/30 backdrop-blur-md rounded-3xl overflow-hidden transform-gpu">
           <CardHeader>
             <CardTitle className="text-sm font-black text-app-blue uppercase tracking-widest flex items-center gap-2 italic">
               <Target className="w-4 h-4" /> Institutional Tracker (FII/DII)
@@ -95,7 +106,7 @@ export default function Dashboard() {
                   </span>
                 </div>
               </div>
-              <div className="text-center p-8 bg-app-blue/10 rounded-full w-40 h-40 flex flex-col items-center justify-center border-4 border-app-blue/20">
+              <div className="text-center p-8 bg-app-blue/10 rounded-full w-40 h-40 flex flex-col items-center justify-center border-4 border-app-blue/20 shadow-xl shadow-app-blue/5">
                 <p className="text-[10px] font-black text-app-blue uppercase">Sentiment</p>
                 <p className="text-xl font-black italic tracking-tighter text-app-blue">{INSTITUTIONAL_DAILY.sentiment}</p>
               </div>
@@ -103,7 +114,7 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        <Card className="bg-app-red/5 border-app-red/30 rounded-3xl overflow-hidden flex flex-col">
+        <Card className="bg-app-red/5 border-app-red/30 rounded-3xl overflow-hidden flex flex-col transform-gpu">
           <CardHeader>
             <CardTitle className="text-sm font-black text-app-red uppercase tracking-widest flex items-center gap-2 italic">
               <ShieldAlert className="w-4 h-4" /> Strategic Risk
@@ -124,17 +135,17 @@ export default function Dashboard() {
 
       {/* Market Movers */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card className="bg-app-green/5 border-app-green/20 rounded-3xl overflow-hidden">
+        <Card className="bg-app-green/5 border-app-green/20 rounded-3xl overflow-hidden transform-gpu">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-black text-app-green uppercase tracking-widest flex items-center gap-2 italic">
               <ArrowUpCircle className="w-4 h-4" /> Top Institutional Gainers
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-1">
-            {MOCK_STOCKS.filter(s => s.trendScore > 80).map((stock) => (
+            {topGainers.map((stock) => (
               <div key={stock.symbol} className="flex items-center justify-between p-3 rounded-2xl hover:bg-app-green/10 transition-all group">
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 bg-app-green/10 rounded-lg flex items-center justify-center">
+                  <div className="w-8 h-8 bg-app-green/10 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
                     <Zap className="w-4 h-4 text-app-green" />
                   </div>
                   <div>
@@ -151,17 +162,17 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        <Card className="bg-app-red/5 border-app-red/20 rounded-3xl overflow-hidden">
+        <Card className="bg-app-red/5 border-app-red/20 rounded-3xl overflow-hidden transform-gpu">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-black text-app-red uppercase tracking-widest flex items-center gap-2 italic">
               <ArrowDownCircle className="w-4 h-4" /> High Risk / Bearish Bias
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-1">
-            {MOCK_STOCKS.filter(s => s.trendScore < 60).map((stock) => (
+            {topLosers.map((stock) => (
               <div key={stock.symbol} className="flex items-center justify-between p-3 rounded-2xl hover:bg-app-red/10 transition-all group">
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 bg-app-red/10 rounded-lg flex items-center justify-center">
+                  <div className="w-8 h-8 bg-app-red/10 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
                     <ShieldAlert className="w-4 h-4 text-app-red" />
                   </div>
                   <div>

@@ -1,7 +1,7 @@
 
 "use client"
 
-import { useState } from "react"
+import { useState, useMemo } from "react"
 import { INDICES, getFocusedOptionChain } from "@/lib/mock-data"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -17,10 +17,12 @@ import { Info, Target, Zap, TrendingUp, Layers } from "lucide-react"
 
 export default function OptionsPage() {
   const [selectedIndex, setSelectedIndex] = useState(INDICES[0])
-  const chain = getFocusedOptionChain(selectedIndex.value)
+  
+  // Memoize the expensive option chain generation
+  const chain = useMemo(() => getFocusedOptionChain(selectedIndex.value), [selectedIndex.value]);
 
   return (
-    <div className="space-y-8 pb-20">
+    <div className="space-y-8 pb-20 transform-gpu animate-in fade-in duration-300">
       <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <h1 className="text-4xl font-black italic tracking-tighter">FOCUSED OPTIONS ENGINE</h1>
@@ -31,7 +33,7 @@ export default function OptionsPage() {
             <button
               key={idx.name}
               onClick={() => setSelectedIndex(idx)}
-              className={`px-4 py-2 rounded-xl text-xs font-black tracking-widest uppercase transition-all ${selectedIndex.name === idx.name ? 'bg-app-blue text-white shadow-lg' : 'text-muted-foreground hover:text-foreground'}`}
+              className={`px-4 py-2 rounded-xl text-xs font-black tracking-widest uppercase transition-all ${selectedIndex.name === idx.name ? 'bg-app-blue text-white shadow-lg scale-105' : 'text-muted-foreground hover:text-foreground hover:bg-muted/10'}`}
             >
               {idx.name}
             </button>
@@ -41,25 +43,25 @@ export default function OptionsPage() {
 
       {/* Snapshot Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <Card className="bg-app-blue/5 border-app-blue/20 p-6 rounded-3xl">
+        <Card className="bg-app-blue/5 border-app-blue/20 p-6 rounded-3xl transform-gpu">
           <p className="text-[10px] font-black text-muted-foreground uppercase mb-1">ATM Strike</p>
           <p className="text-2xl font-black italic tracking-tighter">{Math.round(selectedIndex.value / 50) * 50}</p>
         </Card>
-        <Card className="bg-app-blue/5 border-app-blue/20 p-6 rounded-3xl">
+        <Card className="bg-app-blue/5 border-app-blue/20 p-6 rounded-3xl transform-gpu">
           <p className="text-[10px] font-black text-muted-foreground uppercase mb-1">PCR (Volume)</p>
           <p className="text-2xl font-black italic tracking-tighter text-app-blue">{selectedIndex.pcr}</p>
         </Card>
-        <Card className="bg-app-blue/5 border-app-blue/20 p-6 rounded-3xl">
+        <Card className="bg-app-blue/5 border-app-blue/20 p-6 rounded-3xl transform-gpu">
           <p className="text-[10px] font-black text-muted-foreground uppercase mb-1">Max Pain</p>
           <p className="text-2xl font-black italic tracking-tighter text-app-red">{Math.round(selectedIndex.value / 100) * 100 - 50}</p>
         </Card>
-        <Card className="bg-app-green/5 border-app-green/20 p-6 rounded-3xl">
+        <Card className="bg-app-green/5 border-app-green/20 p-6 rounded-3xl transform-gpu">
           <p className="text-[10px] font-black text-muted-foreground uppercase mb-1">Institutional Signal</p>
           <p className="text-2xl font-black italic tracking-tighter text-app-green">LONG BUILDUP</p>
         </Card>
       </div>
 
-      <Card className="bg-card/40 border-border/20 overflow-hidden rounded-3xl">
+      <Card className="bg-card/40 border-border/20 overflow-hidden rounded-3xl transform-gpu">
         <CardHeader className="bg-muted/10 border-b border-border/10 p-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-black italic uppercase flex items-center gap-2">
@@ -73,7 +75,7 @@ export default function OptionsPage() {
           </div>
         </CardHeader>
         <CardContent className="p-0">
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto custom-scrollbar">
             <Table>
               <TableHeader className="bg-muted/20">
                 <TableRow className="hover:bg-transparent border-border/20">
@@ -105,7 +107,7 @@ export default function OptionsPage() {
                         ₹{strike.ltp.toFixed(2)}
                       </TableCell>
 
-                      <TableCell className={`text-center font-black text-sm italic py-4 ${isATM ? 'text-app-blue scale-110' : ''}`}>
+                      <TableCell className={`text-center font-black text-sm italic py-4 ${isATM ? 'text-app-blue' : ''}`}>
                         {strike.strike}
                       </TableCell>
 
