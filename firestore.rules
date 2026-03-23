@@ -1,193 +1,133 @@
-/**
- * SIGNAL STACKS FIREBASE SECURITY RULES
- * 
- * CORE PHILOSOPHY
- * This ruleset implements a robust, tiered access model for financial data and stock analysis.
- * It prioritizes "Authorization Independence" by using sentinel collections for role management 
- * and structural segregation to handle different subscription tiers (Free, Pro, Premium).
- * This ensures that queries are naturally secured by the path they target, rather than 
- * complex, document-level conditional logic.
- *
- * DATA STRUCTURE
- * - /users/{userId}: Private user profiles.
- * - /proSubscribers/{userId} & /proPremiumSubscribers/{userId}: Sentinel collections representing roles.
- * - /stocks & /subscriptionPlans: Publicly readable reference data.
- * - /...StockAnalysisSnapshots: Segregated collections for different subscription levels.
- * - /users/{userId}/watchlistItems: Private user-owned subcollections.
- * - /dailyAIRecommendationBatches: High-value AI data restricted to Premium users.
- *
- * KEY SECURITY DECISIONS
- * - Sentinel Roles: We avoid expensive `get()` calls in rules by checking for the 
- *   existence of a user's UID in specific "role" collections.
- * - Structural Segregation: Different tiers of analysis data are stored in separate 
- *   top-level collections. This allows for simple, performant list operations that 
- *   never return unauthorized data.
- * - Ownership Enforcement: All user-specific data is strictly locked to the 
- *   authenticated UID matching the path and internal relational fields.
- * - Prototyping Flexibility: While authorization is strictly enforced, the 
- *   internal schema (types/fields) of documents is left flexible to allow for 
- *   rapid iterative development.
- */
-
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // --- GLOBAL HELPER FUNCTIONS ---
+    /**
+     * SIGNAL STACKS SECURITY ARCHITECTURE
+     *
+     * Core Philosophy:
+     * This ruleset implements a Database-Backed Access Control (DBAC) model combined with 
+     * Structural Segregation. Access to financial signals and market outlooks is gated 
+     * by the user's subscription tier, which is stored in their private profile.
+     *
+     * Data Structure:
+     * - /users/{userId}/profile: Private user data and subscription status.
+     * - /stocks/{stockId}: Publicly accessible reference data for financial instruments.
+     * - /daily_market_outlooks_{tier}/{date}: Tiered collections for market analysis.
+     * - /daily_market_outlooks_{tier}/{date}/signals/{id}: Tiered trade recommendations.
+     *
+     * Key Security Decisions:
+     * 1. Authorization Independence: User profiles are strictly owner-only via path-based ownership.
+     * 2. Structural Segregation: Different subscription tiers (Free, Pro, ProPremium) have 
+     *    entirely separate top-level collections. This ensures that a "list" operation on 
+     *    the 'Free' collection never leaks 'Pro' data.
+     * 3. DBAC: Access to Pro and Premium collections performs a `get()` lookup on the 
+     *    requesting user's profile to verify their `subscriptionTier`.
+     * 4. Denormalization for Authorization: The `subscriptionTier` is stored directly 
+     *    on the UserProfile to allow for simple role-based checks.
+     */
 
-    /** Checks if the request is coming from an authenticated user. */
+    // --- Helper Functions ---
+
+    /** Checks if the request is from an authenticated user. */
     function isSignedIn() {
       return request.auth != null;
     }
 
-    /** Checks if the authenticated user's UID matches the provided userId. */
+    /** Checks if the authenticated user matches the provided ID. */
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    /** Checks ownership and ensures the document exists for state-changing operations. */
+    /** Combined check for existence and ownership for updates/deletes. */
     function isExistingOwner(userId) {
-      return isOwner(userId) && resource != null;
+      return resource != null && isOwner(userId);
     }
 
-    /** Checks if the user has an active Pro subscription via sentinel collection. */
+    /** Retrieves the authenticated user's profile data. */
+    function currentUserProfile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)/profile).data;
+    }
+
+    /** Verifies if the user is at least 'Pro' tier. */
     function isPro() {
-      return isSignedIn() && exists(/databases/$(database)/documents/proSubscribers/$(request.auth.uid));
+      return isSignedIn() && currentUserProfile().subscriptionTier in ['Pro', 'ProPremium'];
     }
 
-    /** Checks if the user has an active Pro Premium subscription via sentinel collection. */
+    /** Verifies if the user is 'ProPremium' tier. */
     function isPremium() {
-      return isSignedIn() && exists(/databases/$(database)/documents/proPremiumSubscribers/$(request.auth.uid));
+      return isSignedIn() && currentUserProfile().subscriptionTier == 'ProPremium';
     }
 
-    // --- COLLECTION RULES ---
+    // --- Collection Rules ---
 
     /**
-     * @description Access control for individual user profiles.
-     * @path /users/{userId}
-     * @allow (get, list, create, update) if the authenticated user matches the path userId.
-     * @deny (create) if the internal 'id' field does not match the authenticated UID.
-     * @principle Enforces strict user-ownership and relational integrity between path and data.
+     * @description Rules for the UserProfile entity. Enforces strict private ownership.
+     * @path /users/{userId}/profile
+     * @allow (get) If the user is the owner of the profile.
+     * @deny (list) If a user tries to list profiles other than their own.
+     * @principle Restricts access to a user's own data tree and ensures relational integrity.
      */
-    match /users/{userId} {
+    match /users/{userId}/profile {
       allow get, list: if isOwner(userId);
       allow create: if isOwner(userId) && request.resource.data.id == userId;
       allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
-      allow delete: if false; // Profiles are typically not deleted by users in this app.
-    }
-
-    /**
-     * @description Sentinel collections for role management. Managed by backend.
-     * @path /proSubscribers/{userId} & /proPremiumSubscribers/{userId}
-     * @allow (get) for the owner to check their own status.
-     * @deny (write) to all users; these are system-managed.
-     * @principle DBAC (Database-Based Access Control) using existence checks.
-     */
-    match /proSubscribers/{userId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create, update, delete: if false;
-    }
-
-    match /proPremiumSubscribers/{userId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create, update, delete: if false;
-    }
-
-    /**
-     * @description Read-only reference data for subscription tiers.
-     * @path /subscriptionPlans/{planId}
-     * @allow (get, list) for any signed-in user.
-     * @deny (write) to all users.
-     * @principle Publicly readable configuration data.
-     */
-    match /subscriptionPlans/{planId} {
-      allow get, list: if isSignedIn();
-      allow create, update, delete: if false;
-    }
-
-    /**
-     * @description Read-only reference data for NSE stocks.
-     * @path /stocks/{stockId}
-     * @allow (get, list) for any signed-in user.
-     * @deny (write) to all users.
-     * @principle Reference data restricted to authenticated users.
-     */
-    match /stocks/{stockId} {
-      allow get, list: if isSignedIn();
-      allow create, update, delete: if false;
-    }
-
-    /**
-     * @description Stock analysis snapshots for the Free tier.
-     * @path /freeStockAnalysisSnapshots/{snapshotId}
-     * @allow (get, list) for any signed-in user.
-     * @deny (write) to all users.
-     * @principle Tiered data access via structural segregation.
-     */
-    match /freeStockAnalysisSnapshots/{snapshotId} {
-      allow get, list: if isSignedIn();
-      allow create, update, delete: if false;
-    }
-
-    /**
-     * @description Stock analysis snapshots for Pro and Premium subscribers.
-     * @path /proStockAnalysisSnapshots/{snapshotId}
-     * @allow (get, list) if the user is a Pro or Premium subscriber.
-     * @deny (read) if the user is only on the Free tier.
-     * @principle Sentinel-based role enforcement for premium content.
-     */
-    match /proStockAnalysisSnapshots/{snapshotId} {
-      allow get, list: if isPro() || isPremium();
-      allow create, update, delete: if false;
-    }
-
-    /**
-     * @description Full stock analysis snapshots for Premium subscribers only.
-     * @path /proPremiumStockAnalysisSnapshots/{snapshotId}
-     * @allow (get, list) if the user is a Premium subscriber.
-     * @deny (read) if the user is a Pro or Free tier user.
-     * @principle Strict segregation of high-value data.
-     */
-    match /proPremiumStockAnalysisSnapshots/{snapshotId} {
-      allow get, list: if isPremium();
-      allow create, update, delete: if false;
-    }
-
-    /**
-     * @description Personal watchlist items for individual users.
-     * @path /users/{userId}/watchlistItems/{itemId}
-     * @allow (all) if the authenticated user is the owner of the parent path.
-     * @deny (create) if the internal 'userId' field does not match the parent path.
-     * @principle Path-based ownership with relational field validation.
-     */
-    match /users/{userId}/watchlistItems/{itemId} {
-      allow get, list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Daily AI market sentiment and summaries.
-     * @path /dailyAIRecommendationBatches/{batchId}
-     * @allow (get, list) for Premium subscribers only.
-     * @deny (write) for all users.
-     * @principle Premium-only data access.
+     * @description Rules for the Stock entity. Public reference data for all users.
+     * @path /stocks/{stockId}
+     * @allow (get, list) For any user (including unauthenticated) to view stock data.
+     * @deny (create, update, delete) For all users; stocks are managed by the backend engine.
+     * @principle Provides public read access to non-sensitive global reference data.
      */
-    match /dailyAIRecommendationBatches/{batchId} {
+    match /stocks/{stockId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
+
+    /**
+     * @description Rules for the Free tier Daily Market Outlook.
+     * @path /daily_market_outlooks_free/{outlookDate}
+     * @allow (get, list) For any authenticated user, regardless of tier.
+     * @deny (write) For all users; data is read-only.
+     * @principle Uses structural segregation to provide baseline access to all users.
+     */
+    match /daily_market_outlooks_free/{outlookDate} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if false;
+    }
+
+    /**
+     * @description Rules for the Pro tier Daily Market Outlook and Signals.
+     * @path /daily_market_outlooks_pro/{outlookDate}
+     * @allow (get, list) Only if the user has a 'Pro' or 'ProPremium' subscription.
+     * @deny (get, list) If the user is on the 'Free' tier.
+     * @principle Implements DBAC (Database-Backed Access Control) via profile lookup.
+     */
+    match /daily_market_outlooks_pro/{outlookDate} {
+      allow get, list: if isPro();
+      allow create, update, delete: if false;
+
+      match /signals/{signalId} {
+        allow get, list: if isPro();
+        allow create, update, delete: if false;
+      }
+    }
+
+    /**
+     * @description Rules for the ProPremium tier Daily Market Outlook and Signals.
+     * @path /daily_market_outlooks_pro_premium/{outlookDate}
+     * @allow (get, list) Only if the user has the 'ProPremium' subscription.
+     * @deny (get, list) If the user is on 'Pro' or 'Free' tiers.
+     * @principle Restricts high-value signals to the top subscription level.
+     */
+    match /daily_market_outlooks_pro_premium/{outlookDate} {
       allow get, list: if isPremium();
       allow create, update, delete: if false;
 
-      /**
-       * @description Individual AI trade recommendations.
-       * @path /dailyAIRecommendationBatches/{batchId}/AIRecommendedTrades/{tradeId}
-       * @allow (get, list) for Premium subscribers (inherited from parent).
-       * @deny (write) for all users.
-       * @principle Hierarchical access control for related data.
-       */
-      match /AIRecommendedTrades/{tradeId} {
+      match /signals/{signalId} {
         allow get, list: if isPremium();
         allow create, update, delete: if false;
       }
