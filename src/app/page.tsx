@@ -29,19 +29,19 @@ export default function Dashboard() {
     }
   }, [user, isUserLoading, router])
 
-  // Memoize heavy filtering operations for performance
+  // Memoize heavy calculations for speed
   const topGainers = useMemo(() => 
-    MOCK_STOCKS.filter(s => s.trendScore > 80).sort((a, b) => b.changePercent - a.changePercent),
+    [...MOCK_STOCKS].filter(s => s.trendScore > 80).sort((a, b) => b.changePercent - a.changePercent),
     []
   );
 
   const topLosers = useMemo(() => 
-    MOCK_STOCKS.filter(s => s.trendScore < 60).sort((a, b) => a.changePercent - b.changePercent),
+    [...MOCK_STOCKS].filter(s => s.trendScore < 60).sort((a, b) => a.changePercent - b.changePercent),
     []
   );
 
   const scalpingPicks = useMemo(() => 
-    MOCK_STOCKS.filter(s => s.deliveryPercent < 45 && s.volume.includes('M')).slice(0, 3),
+    [...MOCK_STOCKS].filter(s => s.deliveryPercent < 45 && s.volume.includes('M')).slice(0, 3),
     []
   );
 
@@ -104,9 +104,9 @@ export default function Dashboard() {
                   <Badge className="bg-app-blue text-white text-[8px] font-black uppercase">Volatility: High</Badge>
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-[10px] font-bold uppercase text-muted-foreground">
-                  <div>Entry: <span className="text-foreground">₹{stock.price - 2}</span></div>
-                  <div>Target: <span className="text-app-green">₹{stock.price + 5}</span></div>
-                  <div>SL: <span className="text-app-red">₹{stock.price - 4}</span></div>
+                  <div>Entry: <span className="text-foreground">₹{Math.round(stock.price - 2)}</span></div>
+                  <div>Target: <span className="text-app-green">₹{Math.round(stock.price + 5)}</span></div>
+                  <div>SL: <span className="text-app-red">₹{Math.round(stock.price - 4)}</span></div>
                   <div>Risk: <span className="text-foreground">1:2.5</span></div>
                 </div>
               </div>
@@ -115,7 +115,7 @@ export default function Dashboard() {
         </CardContent>
       </Card>
 
-      {/* Institutional Tracker & Net Sentiment */}
+      {/* Institutional Tracker */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <Card className="lg:col-span-2 bg-app-blue/5 border-app-blue/30 backdrop-blur-md rounded-3xl overflow-hidden transform-gpu">
           <CardHeader>
@@ -155,11 +155,11 @@ export default function Dashboard() {
           </CardHeader>
           <CardContent className="flex-1 flex flex-col justify-center space-y-4">
             <div className="p-4 bg-app-red/10 border border-app-red/10 rounded-2xl">
-              <p className="text-sm font-bold leading-tight">VIX Expansion Observed</p>
+              <p className="text-sm font-bold">VIX Expansion Observed</p>
               <p className="text-[10px] text-muted-foreground mt-1 font-medium">Wait for Nifty consolidation below 22300.</p>
             </div>
             <div className="p-4 bg-app-red/10 border border-app-red/10 rounded-2xl">
-              <p className="text-sm font-bold leading-tight">FII Unwinding in Finance</p>
+              <p className="text-sm font-bold">FII Unwinding in Finance</p>
               <p className="text-[10px] text-muted-foreground mt-1 font-medium">Avoid aggressive long positions in Private Banks.</p>
             </div>
           </CardContent>

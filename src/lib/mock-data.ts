@@ -20,6 +20,8 @@ export interface Stock {
   signal: 'Buy' | 'Avoid' | 'Sell';
   optionsInsight: string;
   ownership: 'Government' | 'Private';
+  strategy?: string;
+  confidence?: number;
   fundamentals?: {
     pe: string;
     pb: string;
@@ -102,6 +104,8 @@ export const MOCK_STOCKS: Stock[] = [
     signal: 'Buy',
     ownership: 'Government',
     optionsInsight: 'Aggressive Put Writing',
+    strategy: 'Futures Long',
+    confidence: 91,
     fundamentals: { pe: '24.5', pb: '5.2', roe: '28.4%', debtToEquity: '0.02' },
     derivatives: { oiChange: '+15%', pcr: 1.45, maxPain: 3200, volatility: 'Low' },
     optionChain: [
@@ -131,6 +135,8 @@ export const MOCK_STOCKS: Stock[] = [
     signal: 'Buy',
     ownership: 'Private',
     optionsInsight: 'Strong Call Writing at 3000',
+    strategy: 'Bull Call Spread',
+    confidence: 82,
     fundamentals: { pe: '28.1', pb: '2.4', roe: '12.5%', debtToEquity: '0.35' },
     derivatives: { oiChange: '+8%', pcr: 1.12, maxPain: 2950, volatility: 'Medium' },
     optionChain: [
@@ -159,6 +165,8 @@ export const MOCK_STOCKS: Stock[] = [
     signal: 'Buy',
     ownership: 'Government',
     optionsInsight: 'Long Buildup in Futures',
+    strategy: 'Cash Buy',
+    confidence: 85,
     fundamentals: { pe: '12.4', pb: '1.8', roe: '18.2%', debtToEquity: '0.85' },
     derivatives: { oiChange: '+12%', pcr: 1.05, maxPain: 740, volatility: 'Medium' }
   },
@@ -183,6 +191,8 @@ export const MOCK_STOCKS: Stock[] = [
     signal: 'Buy',
     ownership: 'Private',
     optionsInsight: 'Call Unwinding at 4200',
+    strategy: '4100 CE Buy',
+    confidence: 88,
     fundamentals: { pe: '31.2', pb: '14.5', roe: '39.1%', debtToEquity: '0.01' },
     derivatives: { oiChange: '+10%', pcr: 1.25, maxPain: 4100, volatility: 'Low' }
   },
@@ -207,6 +217,74 @@ export const MOCK_STOCKS: Stock[] = [
     signal: 'Buy',
     ownership: 'Government',
     optionsInsight: 'Short Covering Observed',
+    strategy: '440 CE',
+    confidence: 80
+  },
+  {
+    symbol: 'BEL',
+    name: 'Bharat Electronics',
+    price: 212.45,
+    change: 5.40,
+    changePercent: 2.61,
+    sector: 'Defense',
+    marketCap: '1.5T',
+    volume: '22M',
+    deliveryPercent: 54.2,
+    trendScore: 91,
+    technicalScore: 88,
+    fundamentalScore: 82,
+    rsi: 66,
+    ema20: 205,
+    ema50: 198,
+    ema200: 180,
+    riskLevel: 'Low',
+    signal: 'Buy',
+    ownership: 'Government',
+    optionsInsight: 'Put Writing at 210'
+  },
+  {
+    symbol: 'INFY',
+    name: 'Infosys Ltd',
+    price: 1612.40,
+    change: -12.40,
+    changePercent: -0.76,
+    sector: 'IT',
+    marketCap: '6.7T',
+    volume: '4.5M',
+    deliveryPercent: 61.2,
+    trendScore: 72,
+    technicalScore: 70,
+    fundamentalScore: 88,
+    rsi: 52,
+    ema20: 1630,
+    ema50: 1620,
+    ema200: 1550,
+    riskLevel: 'Medium',
+    signal: 'Avoid',
+    ownership: 'Private',
+    optionsInsight: 'Short Buildup Observed'
+  },
+  {
+    symbol: 'GAIL',
+    name: 'GAIL (India) Ltd',
+    price: 188.40,
+    change: 4.20,
+    changePercent: 2.28,
+    sector: 'Energy',
+    marketCap: '1.2T',
+    volume: '18M',
+    deliveryPercent: 49.2,
+    trendScore: 84,
+    technicalScore: 82,
+    fundamentalScore: 78,
+    rsi: 62,
+    ema20: 182,
+    ema50: 178,
+    ema200: 165,
+    riskLevel: 'Low',
+    signal: 'Buy',
+    ownership: 'Government',
+    optionsInsight: 'Long Unwinding'
   }
 ];
 
@@ -216,13 +294,15 @@ export const INDICES = [
   { name: 'SENSEX', value: 72945.80, change: 345.20, changePercent: 0.48, pcr: 1.05, signal: 'Bullish', support: 72500, resistance: 73500 }
 ];
 
-export const TOP_PICKS = [
-  { stockName: 'HAL', direction: 'Bullish', confidence: 91, entry: 3250, sl: 3200, target: 3400, strategy: 'Futures Long' },
-  { stockName: 'SBIN', direction: 'Bullish', confidence: 85, entry: 745, sl: 730, target: 780, strategy: 'Cash Buy' },
-  { stockName: 'RELIANCE', direction: 'Bullish', confidence: 82, entry: 2945, sl: 2910, target: 3020, strategy: 'Bull Call Spread' },
-  { stockName: 'TCS', direction: 'Bullish', confidence: 88, entry: 4120, sl: 4080, target: 4250, strategy: '4100 CE Buy' },
-  { stockName: 'COALINDIA', direction: 'Bullish', confidence: 80, entry: 430, sl: 422, target: 450, strategy: '440 CE' }
-];
+export const TOP_PICKS = MOCK_STOCKS.filter(s => s.confidence && s.confidence > 75).map(s => ({
+  stockName: s.symbol,
+  direction: s.signal === 'Buy' ? 'Bullish' : 'Bearish',
+  confidence: s.confidence || 80,
+  entry: s.price,
+  sl: Math.round(s.price * 0.98),
+  target: Math.round(s.price * 1.05),
+  strategy: s.strategy || 'Intraday'
+}));
 
 export const getFocusedOptionChain = (spot: number): OptionStrike[] => {
   const strikes = [];
