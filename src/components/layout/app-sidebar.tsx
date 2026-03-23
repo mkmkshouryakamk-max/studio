@@ -15,7 +15,9 @@ import {
   LineChart,
   Instagram,
   BookText,
-  Code
+  Code,
+  Star,
+  History
 } from "lucide-react"
 
 import {
@@ -37,10 +39,12 @@ import { signOut } from "firebase/auth"
 
 const navItems = [
   { name: "Dashboard", icon: LayoutDashboard, href: "/" },
-  { name: "Stocks", icon: Search, href: "/stocks" },
-  { name: "Options", icon: Layers, href: "/options" },
-  { name: "Indices", icon: LineChart, href: "/indices" },
-  { name: "Premium", icon: ShieldCheck, href: "/premium", premium: true },
+  { name: "Market Screener", icon: Search, href: "/stocks" },
+  { name: "Options Terminal", icon: Layers, href: "/options" },
+  { name: "Watchlist", icon: Star, href: "/watchlist" },
+  { name: "Index Pulse", icon: LineChart, href: "/indices" },
+  { name: "Market Archives", icon: History, href: "/history" },
+  { name: "Premium Picks", icon: ShieldCheck, href: "/premium", premium: true },
 ]
 
 export function AppSidebar() {
@@ -93,7 +97,7 @@ export function AppSidebar() {
       </SidebarContent>
       <SidebarFooter className="p-6 space-y-3">
         <Link 
-          href="https://smartmoneyinsights0.blogspot.com/?m=1&utm_source=ig&utm_medium=social&utm_content=link_in_bio&fbclid=PAb21jcAQuFyVleHRuA2FlbQIxMQBzcnRjBmFwcF9pZA81NjcwNjczNDMzNTI0MjcAAac9e7SSnzdEoor1U3jR-M9S6neJ7lw1RDbUPTMXRi59iHskkb0LZx8tUXcPmw_aem_UmF3nU3Az2887PlZJctLxQ" 
+          href="https://smartmoneyinsights0.blogspot.com/?m=1&utm_source=ig&utm_medium=social&utm_content=link_in_bio" 
           target="_blank"
           className="w-full"
         >
