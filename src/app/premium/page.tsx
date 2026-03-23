@@ -1,7 +1,7 @@
 
 "use client"
 
-import { TOP_PICKS } from "@/lib/mock-data"
+import { TOP_PICKS, MOCK_STOCKS } from "@/lib/mock-data"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -9,19 +9,38 @@ import {
   ShieldCheck, 
   Target, 
   Zap, 
-  ArrowUpCircle,
+  ArrowUpRight,
   TrendingUp,
   Sparkles,
   ShieldAlert,
-  Loader2
+  Loader2,
+  Scale,
+  CheckCircle2,
+  BarChart4
 } from "lucide-react"
-import { useState } from "react"
+import { 
+  Table, 
+  TableBody, 
+  TableCell, 
+  TableHead, 
+  TableHeader, 
+  TableRow 
+} from "@/components/ui/table"
+import { useState, useMemo } from "react"
 
 export default function PremiumPage() {
   const [loading, setLoading] = useState(false)
 
+  // Join Top Picks with full Stock data for comparison
+  const comparedStocks = useMemo(() => {
+    return TOP_PICKS.map(pick => {
+      const fullData = MOCK_STOCKS.find(s => s.symbol === pick.stockName) || MOCK_STOCKS[0];
+      return { ...pick, ...fullData };
+    });
+  }, []);
+
   return (
-    <div className="space-y-8 pb-20">
+    <div className="space-y-8 pb-20 animate-in fade-in duration-500">
       <div className="flex flex-col md:flex-row items-center justify-between gap-6 p-8 rounded-[3rem] premium-gradient text-black">
         <div className="space-y-2">
           <div className="flex items-center gap-2">
@@ -46,6 +65,89 @@ export default function PremiumPage() {
         </Button>
       </div>
 
+      {/* Comparison Terminal - Pro Exclusive */}
+      <Card className="bg-card/40 border-border/20 rounded-[2.5rem] overflow-hidden transform-gpu">
+        <CardHeader className="bg-app-blue/5 border-b border-border/10 p-8">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="p-3 bg-app-blue/20 rounded-2xl">
+                <Scale className="w-6 h-6 text-app-blue" />
+              </div>
+              <div>
+                <CardTitle className="text-xl font-black italic tracking-tighter uppercase">Institutional Comparison Terminal</CardTitle>
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mt-1">Multi-Vector Strategic Benchmarking</p>
+              </div>
+            </div>
+            <Badge className="bg-app-golden text-black font-black italic px-4 py-1 uppercase text-[10px] rounded-full">
+              Pro Premium Feature
+            </Badge>
+          </div>
+        </CardHeader>
+        <CardContent className="p-0">
+          <div className="overflow-x-auto custom-scrollbar">
+            <Table>
+              <TableHeader className="bg-muted/10">
+                <TableRow className="border-border/10">
+                  <TableHead className="font-black uppercase text-[10px] py-6 px-8">Stock Asset</TableHead>
+                  <TableHead className="font-black uppercase text-[10px] text-center">Trend Strength</TableHead>
+                  <TableHead className="font-black uppercase text-[10px] text-center">RSI Momentum</TableHead>
+                  <TableHead className="font-black uppercase text-[10px] text-center">Delivery %</TableHead>
+                  <TableHead className="font-black uppercase text-[10px] text-center">PCR Signal</TableHead>
+                  <TableHead className="font-black uppercase text-[10px] text-center">Strategy Bias</TableHead>
+                  <TableHead className="font-black uppercase text-[10px] text-right px-8">Conviction</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {comparedStocks.map((stock, idx) => (
+                  <TableRow key={stock.symbol} className="hover:bg-app-blue/5 border-border/10 group transition-colors">
+                    <TableCell className="py-6 px-8">
+                      <div className="flex items-center gap-3">
+                        <span className="text-[10px] font-black text-muted-foreground w-4">0{idx + 1}</span>
+                        <div>
+                          <p className="font-black text-base italic tracking-tighter">{stock.symbol}</p>
+                          <p className="text-[10px] font-bold text-muted-foreground uppercase">{stock.sector}</p>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-center">
+                      <div className="inline-flex flex-col items-center">
+                        <span className="text-sm font-black italic text-app-blue">{stock.trendScore}/100</span>
+                        <div className="w-16 h-1 bg-muted rounded-full mt-1 overflow-hidden">
+                          <div className="h-full bg-app-blue" style={{ width: `${stock.trendScore}%` }}></div>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-center font-black italic text-sm">
+                      <span className={stock.rsi > 60 ? 'text-app-green' : 'text-muted-foreground'}>{stock.rsi}</span>
+                    </TableCell>
+                    <TableCell className="text-center font-black italic text-sm">
+                      {stock.deliveryPercent}%
+                    </TableCell>
+                    <TableCell className="text-center">
+                       <Badge variant="outline" className="border-app-blue/20 bg-app-blue/5 text-app-blue text-[9px] font-black italic">
+                        {stock.derivatives?.pcr || '1.12'}
+                       </Badge>
+                    </TableCell>
+                    <TableCell className="text-center">
+                      <p className="text-[10px] font-black italic uppercase leading-tight text-muted-foreground group-hover:text-foreground transition-colors">
+                        {stock.strategy}
+                      </p>
+                    </TableCell>
+                    <TableCell className="text-right px-8">
+                       <div className="flex items-center justify-end gap-2">
+                        <Zap className="w-3 h-3 text-app-golden fill-current" />
+                        <span className="text-lg font-black italic tracking-tighter">{stock.confidence}%</span>
+                       </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Individual Pick Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
         {TOP_PICKS.map((pick, idx) => (
           <Card key={pick.stockName} className="bg-card/40 border-border/20 overflow-hidden rounded-[2rem] group hover:border-app-golden/40 transition-all cursor-pointer">
@@ -88,6 +190,7 @@ export default function PremiumPage() {
         ))}
       </div>
 
+      {/* Institutional Logic Footer */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-12">
         <Card className="bg-app-blue/5 border-app-blue/30 backdrop-blur-md rounded-[2.5rem] overflow-hidden">
           <CardHeader>
@@ -100,6 +203,21 @@ export default function PremiumPage() {
             <div className="p-4 bg-app-blue/10 border border-app-blue/10 rounded-2xl">
               <p className="text-sm font-bold">Partial Booking Strategy</p>
               <p className="text-xs text-muted-foreground mt-1 font-medium italic">Book 50% profits at Target 1, trail SL to Entry for remaining quantity.</p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-app-green/5 border-app-green/30 backdrop-blur-md rounded-[2.5rem] overflow-hidden">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-app-green font-black italic uppercase tracking-tight">
+              <BarChart4 className="w-5 h-5" />
+              Volume/OI Validation
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="p-4 bg-app-green/10 border border-app-green/10 rounded-2xl">
+              <p className="text-sm font-bold">Confirmation Signal</p>
+              <p className="text-xs text-muted-foreground mt-1 font-medium italic">High probability is only confirmed when Price Move matches OI increase > 5%.</p>
             </div>
           </CardContent>
         </Card>
