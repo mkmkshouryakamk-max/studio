@@ -13,7 +13,8 @@ import {
   LogIn,
   LogOut,
   LineChart,
-  Instagram
+  Instagram,
+  BookText
 } from "lucide-react"
 
 import {
@@ -89,7 +90,18 @@ export function AppSidebar() {
           ))}
         </SidebarMenu>
       </SidebarContent>
-      <SidebarFooter className="p-6 space-y-4">
+      <SidebarFooter className="p-6 space-y-3">
+        <Link 
+          href="https://smartmoneyinsights0.blogspot.com/?m=1&utm_source=ig&utm_medium=social&utm_content=link_in_bio&fbclid=PAb21jcAQuFyVleHRuA2FlbQIxMQBzcnRjBmFwcF9pZA81NjcwNjczNDMzNTI0MjcAAac9e7SSnzdEoor1U3jR-M9S6neJ7lw1RDbUPTMXRi59iHskkb0LZx8tUXcPmw_aem_UmF3nU3Az2887PlZJctLxQ" 
+          target="_blank"
+          className="w-full"
+        >
+          <Button variant="outline" className="w-full border-app-blue/30 hover:bg-app-blue/10 text-app-blue font-bold h-12 rounded-2xl flex items-center justify-center gap-2">
+            <BookText className="w-5 h-5" />
+            Smart Money Insights
+          </Button>
+        </Link>
+
         <Link 
           href="https://www.instagram.com/niftyradar003?igsh=bmZ1ZGthcmM0c2Uz" 
           target="_blank"
