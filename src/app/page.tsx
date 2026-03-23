@@ -1,5 +1,7 @@
+
 "use client"
 
+import { useMemo, useEffect } from "react"
 import { MARKET_SUMMARY, MOCK_STOCKS } from "@/lib/mock-data"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -24,24 +26,26 @@ import {
 import Link from "next/link"
 import { useUser } from "@/firebase"
 import { useRouter } from "next/navigation"
-import { useEffect } from "react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 export default function Dashboard() {
   const { user, isUserLoading } = useUser()
   const router = useRouter()
   
-  const psuStocks = MOCK_STOCKS.filter(s => s.ownership === 'PSU')
-  const privateStocks = MOCK_STOCKS.filter(s => s.ownership === 'Private')
-  const scalpingStocks = MOCK_STOCKS.filter(s => s.scalpingInfo)
+  // Memoize filtered and sorted data to prevent recalculation on every render
+  const psuStocks = useMemo(() => MOCK_STOCKS.filter(s => s.ownership === 'PSU'), [])
+  const privateStocks = useMemo(() => MOCK_STOCKS.filter(s => s.ownership === 'Private'), [])
+  const scalpingStocks = useMemo(() => MOCK_STOCKS.filter(s => s.scalpingInfo), [])
   
-  const topGainers = [...MOCK_STOCKS]
+  const topGainers = useMemo(() => [...MOCK_STOCKS]
     .sort((a, b) => b.changePercent - a.changePercent)
-    .slice(0, 5)
+    .slice(0, 5), [])
     
-  const topLosers = [...MOCK_STOCKS]
+  const topLosers = useMemo(() => [...MOCK_STOCKS]
     .sort((a, b) => a.changePercent - b.changePercent)
-    .slice(0, 5)
+    .slice(0, 5), [])
+
+  const initialStocks = useMemo(() => MOCK_STOCKS.slice(0, 9), [])
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -60,7 +64,7 @@ export default function Dashboard() {
   if (!user) return null
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500 pb-20">
+    <div className="space-y-8 animate-in fade-in duration-500 pb-20 will-change-transform">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <h1 className="text-4xl font-black italic tracking-tighter">MARKET TERMINAL</h1>
@@ -72,7 +76,7 @@ export default function Dashboard() {
             LIVE NSE DATA
           </Badge>
           <Link href="/premium">
-            <button className="premium-gradient px-4 py-2 rounded-lg font-bold text-sm shadow-lg hover:opacity-90 transition-all flex items-center gap-2">
+            <button className="premium-gradient px-4 py-2 rounded-lg font-bold text-sm shadow-lg hover:opacity-90 transition-all flex items-center gap-2 transform active:scale-95">
               <ShieldAlert className="w-4 h-4" />
               PRO ANALYST
             </button>
@@ -86,7 +90,7 @@ export default function Dashboard() {
           { label: "BANK NIFTY", data: MARKET_SUMMARY.bankNifty },
           { label: "SENSEX", data: MARKET_SUMMARY.sensex }
         ].map((index, i) => (
-          <Card key={i} className="bg-card/40 border-border/30 backdrop-blur-sm group hover:border-app-blue/30 transition-all">
+          <Card key={i} className="bg-card/40 border-border/30 backdrop-blur-sm group hover:border-app-blue/30 transition-all cursor-pointer">
             <CardContent className="p-6">
               <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em]">{index.label}</p>
               <div className="flex items-baseline justify-between mt-2">
@@ -112,7 +116,7 @@ export default function Dashboard() {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {scalpingStocks.map((stock) => (
-            <Card key={stock.symbol} className="bg-card/40 border-border/20 group hover:border-app-golden/40 transition-all overflow-hidden rounded-2xl">
+            <Card key={stock.symbol} className="bg-card/40 border-border/20 group hover:border-app-golden/40 transition-all overflow-hidden rounded-2xl transform-gpu">
               <div className="h-1 w-full bg-app-golden/30 group-hover:bg-app-golden transition-colors"></div>
               <CardContent className="p-5 space-y-4">
                 <div className="flex items-center justify-between">
@@ -152,7 +156,6 @@ export default function Dashboard() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Top Gainers */}
         <Card className="bg-app-green/5 border-app-green/20 backdrop-blur-sm rounded-3xl overflow-hidden">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-black text-app-green uppercase tracking-widest flex items-center gap-2 italic">
@@ -166,7 +169,6 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        {/* Top Losers */}
         <Card className="bg-app-red/5 border-app-red/20 backdrop-blur-sm rounded-3xl overflow-hidden">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-black text-app-red uppercase tracking-widest flex items-center gap-2 italic">
@@ -184,13 +186,13 @@ export default function Dashboard() {
       <Tabs defaultValue="all" className="w-full">
         <div className="flex items-center justify-between mb-6">
           <TabsList className="bg-muted/20 border border-border/20 p-1 h-12 rounded-2xl">
-            <TabsTrigger value="all" className="rounded-xl px-6 data-[state=active]:bg-app-blue data-[state=active]:text-white flex items-center gap-2 font-bold italic">
+            <TabsTrigger value="all" className="rounded-xl px-6 data-[state=active]:bg-app-blue data-[state=active]:text-white flex items-center gap-2 font-bold italic transition-all transform-gpu">
               <Globe className="w-4 h-4" /> BOTH
             </TabsTrigger>
-            <TabsTrigger value="psu" className="rounded-xl px-6 data-[state=active]:bg-app-green data-[state=active]:text-white flex items-center gap-2 font-bold italic">
+            <TabsTrigger value="psu" className="rounded-xl px-6 data-[state=active]:bg-app-green data-[state=active]:text-white flex items-center gap-2 font-bold italic transition-all transform-gpu">
               <Landmark className="w-4 h-4" /> GOVERNMENT
             </TabsTrigger>
-            <TabsTrigger value="private" className="rounded-xl px-6 data-[state=active]:bg-app-blue data-[state=active]:text-white flex items-center gap-2 font-bold italic">
+            <TabsTrigger value="private" className="rounded-xl px-6 data-[state=active]:bg-app-blue data-[state=active]:text-white flex items-center gap-2 font-bold italic transition-all transform-gpu">
               <Building2 className="w-4 h-4" /> PRIVATE
             </TabsTrigger>
           </TabsList>
@@ -201,7 +203,7 @@ export default function Dashboard() {
 
         <TabsContent value="all" className="mt-0">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {MOCK_STOCKS.slice(0, 9).map((stock) => (
+            {initialStocks.map((stock) => (
               <StockCard key={stock.symbol} stock={stock} />
             ))}
           </div>
@@ -237,7 +239,7 @@ export default function Dashboard() {
               <div className="relative w-28 h-28 flex items-center justify-center">
                 <svg className="w-full h-full transform -rotate-90">
                   <circle cx="56" cy="56" r="48" fill="transparent" stroke="currentColor" strokeWidth="10" className="text-app-green/10" />
-                  <circle cx="56" cy="56" r="48" fill="transparent" stroke="currentColor" strokeWidth="10" strokeDasharray="301.59" strokeDashoffset="78.4" className="text-app-green" />
+                  <circle cx="56" cy="56" r="48" fill="transparent" stroke="currentColor" strokeWidth="10" strokeDasharray="301.59" strokeDashoffset="78.4" className="text-app-green transition-all duration-1000 ease-out" />
                 </svg>
                 <span className="absolute text-3xl font-black text-app-green">74</span>
               </div>
@@ -273,7 +275,7 @@ export default function Dashboard() {
 function MoverRow({ stock, isGainer }: { stock: any, isGainer: boolean }) {
   return (
     <Link href={`/stocks/${stock.symbol}`}>
-      <div className="flex items-center justify-between p-3 rounded-2xl hover:bg-muted/30 transition-all group cursor-pointer">
+      <div className="flex items-center justify-between p-3 rounded-2xl hover:bg-muted/30 transition-all group cursor-pointer transform active:scale-[0.98]">
         <div className="flex items-center gap-3">
           <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${isGainer ? 'bg-app-green/10' : 'bg-app-red/10'}`}>
             <Zap className={`w-4 h-4 ${isGainer ? 'text-app-green' : 'text-app-red'}`} />
@@ -294,7 +296,7 @@ function MoverRow({ stock, isGainer }: { stock: any, isGainer: boolean }) {
 function StockCard({ stock, color = "text-foreground", bgColor = "bg-muted/10" }: { stock: any, color?: string, bgColor?: string }) {
   return (
     <Link href={`/stocks/${stock.symbol}`}>
-      <Card className="bg-card/20 hover:bg-card/40 transition-all border-border/10 cursor-pointer overflow-hidden group">
+      <Card className="bg-card/20 hover:bg-card/40 transition-all border-border/10 cursor-pointer overflow-hidden group transform-gpu">
         <CardContent className="p-5 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <div className={`${bgColor} p-2 rounded-xl group-hover:scale-110 transition-transform`}>

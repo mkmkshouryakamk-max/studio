@@ -1,3 +1,4 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -84,17 +85,22 @@
   background-color: #171a1e;
 }
 
-/* Custom transitions */
+/* Hardware accelerated transitions */
 .animate-in {
-  animation: fadeIn 0.5s ease-out;
+  animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Hide scrollbar for cleaner look */
+/* Performance optimizations */
+.transform-gpu {
+  transform: translate3d(0,0,0);
+}
+
 .custom-scrollbar::-webkit-scrollbar {
   width: 4px;
 }
