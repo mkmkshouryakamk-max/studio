@@ -3,18 +3,20 @@
 import { MARKET_SUMMARY, MOCK_STOCKS } from "@/lib/mock-data"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { TrendingUp, TrendingDown, Info, ShieldAlert, BarChart, ChevronRight, Loader2 } from "lucide-react"
+import { TrendingUp, TrendingDown, Info, ShieldAlert, BarChart, ChevronRight, Loader2, Landmark, Building2, Globe } from "lucide-react"
 import Link from "next/link"
 import { useUser } from "@/firebase"
 import { useRouter } from "next/navigation"
 import { useEffect } from "react"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 export default function Dashboard() {
   const { user, isUserLoading } = useUser()
   const router = useRouter()
   
-  const buyingSignals = MOCK_STOCKS.filter(s => s.signal === 'Buy').slice(0, 4)
-  const sellingSignals = MOCK_STOCKS.filter(s => s.signal === 'Sell').slice(0, 4)
+  const psuStocks = MOCK_STOCKS.filter(s => s.ownership === 'PSU').slice(0, 6)
+  const privateStocks = MOCK_STOCKS.filter(s => s.ownership === 'Private').slice(0, 6)
+  const topSignals = MOCK_STOCKS.filter(s => s.signal === 'Buy' || s.signal === 'Sell').slice(0, 6)
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -37,7 +39,7 @@ export default function Dashboard() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <h1 className="text-4xl font-black italic tracking-tighter">MARKET TERMINAL</h1>
-          <p className="text-muted-foreground mt-1 text-lg font-medium">Real-time signals and institutional analysis overview.</p>
+          <p className="text-muted-foreground mt-1 text-lg font-medium">Institutional signals filtered by sector and ownership.</p>
         </div>
         <div className="flex items-center gap-3">
           <Badge variant="outline" className="px-3 py-1.5 text-sm border-app-blue/20 bg-app-blue/5 text-app-blue flex items-center gap-2 font-bold">
@@ -47,7 +49,7 @@ export default function Dashboard() {
           <Link href="/premium">
             <button className="premium-gradient px-4 py-2 rounded-lg font-bold text-sm shadow-lg hover:opacity-90 transition-all flex items-center gap-2">
               <ShieldAlert className="w-4 h-4" />
-              GET PRO SIGNALS
+              PRO ANALYST
             </button>
           </Link>
         </div>
@@ -76,77 +78,48 @@ export default function Dashboard() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <section className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-black italic flex items-center gap-2 uppercase tracking-tight">
-              <TrendingUp className="text-app-green w-6 h-6" />
-              Institutional Buildup
-            </h2>
-            <Link href="/screener" className="text-sm text-app-blue font-bold hover:underline flex items-center gap-1">
-              Terminal View <ChevronRight className="w-4 h-4" />
-            </Link>
-          </div>
-          <div className="grid gap-3">
-            {buyingSignals.map((stock) => (
-              <Link key={stock.symbol} href={`/stocks/${stock.symbol}`}>
-                <Card className="bg-card/20 hover:bg-app-blue/5 transition-all border-border/10 cursor-pointer">
-                  <CardContent className="p-4 flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                      <div className="bg-app-green/10 p-2 rounded-xl">
-                        <BarChart className="text-app-green w-5 h-5" />
-                      </div>
-                      <div>
-                        <p className="font-black text-xl leading-none italic">{stock.symbol}</p>
-                        <p className="text-xs font-bold text-muted-foreground mt-1 uppercase tracking-wider">{stock.name}</p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <p className="font-black text-xl tracking-tighter">₹{stock.price.toFixed(2)}</p>
-                      <p className="text-xs font-black text-app-green">+{stock.changePercent}% Today</p>
-                    </div>
-                  </CardContent>
-                </Card>
-              </Link>
-            ))}
-          </div>
-        </section>
+      <Tabs defaultValue="all" className="w-full">
+        <div className="flex items-center justify-between mb-6">
+          <TabsList className="bg-muted/20 border border-border/20 p-1 h-12 rounded-2xl">
+            <TabsTrigger value="all" className="rounded-xl px-6 data-[state=active]:bg-app-blue data-[state=active]:text-white flex items-center gap-2 font-bold italic">
+              <Globe className="w-4 h-4" /> BOTH
+            </TabsTrigger>
+            <TabsTrigger value="psu" className="rounded-xl px-6 data-[state=active]:bg-app-green data-[state=active]:text-white flex items-center gap-2 font-bold italic">
+              <Landmark className="w-4 h-4" /> GOVERNMENT
+            </TabsTrigger>
+            <TabsTrigger value="private" className="rounded-xl px-6 data-[state=active]:bg-app-blue data-[state=active]:text-white flex items-center gap-2 font-bold italic">
+              <Building2 className="w-4 h-4" /> PRIVATE
+            </TabsTrigger>
+          </TabsList>
+          <Link href="/screener" className="text-sm text-app-blue font-bold hover:underline flex items-center gap-1 uppercase tracking-tighter italic">
+            Full Screener <ChevronRight className="w-4 h-4" />
+          </Link>
+        </div>
 
-        <section className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-black italic flex items-center gap-2 uppercase tracking-tight">
-              <TrendingDown className="text-app-red w-6 h-6" />
-              Exit Alerts
-            </h2>
-            <Link href="/screener" className="text-sm text-app-blue font-bold hover:underline flex items-center gap-1">
-              Terminal View <ChevronRight className="w-4 h-4" />
-            </Link>
-          </div>
-          <div className="grid gap-3">
-            {sellingSignals.map((stock) => (
-              <Link key={stock.symbol} href={`/stocks/${stock.symbol}`}>
-                <Card className="bg-card/20 hover:bg-app-red/5 transition-all border-border/10 cursor-pointer">
-                  <CardContent className="p-4 flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                      <div className="bg-app-red/10 p-2 rounded-xl">
-                        <BarChart className="text-app-red w-5 h-5" />
-                      </div>
-                      <div>
-                        <p className="font-black text-xl leading-none italic">{stock.symbol}</p>
-                        <p className="text-xs font-bold text-muted-foreground mt-1 uppercase tracking-wider">{stock.name}</p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <p className="font-black text-xl tracking-tighter">₹{stock.price.toFixed(2)}</p>
-                      <p className="text-xs font-black text-app-red">{stock.changePercent}% Today</p>
-                    </div>
-                  </CardContent>
-                </Card>
-              </Link>
+        <TabsContent value="all" className="mt-0">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {topSignals.map((stock) => (
+              <StockCard key={stock.symbol} stock={stock} />
             ))}
           </div>
-        </section>
-      </div>
+        </TabsContent>
+
+        <TabsContent value="psu" className="mt-0">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {psuStocks.map((stock) => (
+              <StockCard key={stock.symbol} stock={stock} color="text-app-green" bgColor="bg-app-green/10" />
+            ))}
+          </div>
+        </TabsContent>
+
+        <TabsContent value="private" className="mt-0">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {privateStocks.map((stock) => (
+              <StockCard key={stock.symbol} stock={stock} color="text-app-blue" bgColor="bg-app-blue/10" />
+            ))}
+          </div>
+        </TabsContent>
+      </Tabs>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-12">
         <Card className="bg-app-blue/5 border-app-blue/30 backdrop-blur-md rounded-3xl overflow-hidden">
@@ -167,13 +140,8 @@ export default function Dashboard() {
               </div>
               <div className="space-y-1">
                 <p className="text-3xl font-black italic text-app-green italic tracking-tighter">EXTREME BULLISH</p>
-                <p className="text-muted-foreground font-medium leading-relaxed">Institutional participation is high in Energy and IT sectors. FIIs are net buyers.</p>
+                <p className="text-muted-foreground font-medium leading-relaxed">Institutional participation is high in PSU Energy and Private IT sectors. FIIs are net buyers.</p>
               </div>
-            </div>
-            <div className="mt-8 flex flex-wrap gap-2">
-               {MARKET_SUMMARY.sectors.map(s => (
-                 <Badge key={s} className="bg-app-blue text-white px-4 py-1 font-bold uppercase tracking-wider">{s}</Badge>
-               ))}
             </div>
           </CardContent>
         </Card>
@@ -196,5 +164,31 @@ export default function Dashboard() {
         </Card>
       </div>
     </div>
+  )
+}
+
+function StockCard({ stock, color = "text-foreground", bgColor = "bg-muted/10" }: { stock: any, color?: string, bgColor?: string }) {
+  return (
+    <Link href={`/stocks/${stock.symbol}`}>
+      <Card className="bg-card/20 hover:bg-card/40 transition-all border-border/10 cursor-pointer overflow-hidden group">
+        <CardContent className="p-5 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <div className={`${bgColor} p-2 rounded-xl group-hover:scale-110 transition-transform`}>
+              <BarChart className={`${color} w-5 h-5`} />
+            </div>
+            <div>
+              <p className="font-black text-xl leading-none italic">{stock.symbol}</p>
+              <p className="text-[10px] font-bold text-muted-foreground mt-1 uppercase tracking-wider">{stock.ownership} • {stock.sector}</p>
+            </div>
+          </div>
+          <div className="text-right">
+            <p className="font-black text-lg tracking-tighter">₹{stock.price.toFixed(2)}</p>
+            <Badge variant="outline" className={`text-[10px] font-black border-none px-0 ${stock.changePercent >= 0 ? 'text-app-green' : 'text-app-red'}`}>
+              {stock.changePercent >= 0 ? '+' : ''}{stock.changePercent}%
+            </Badge>
+          </div>
+        </CardContent>
+      </Card>
+    </Link>
   )
 }
