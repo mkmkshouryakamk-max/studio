@@ -8,6 +8,14 @@ import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { 
+  Table, 
+  TableBody, 
+  TableCell, 
+  TableHead, 
+  TableHeader, 
+  TableRow 
+} from "@/components/ui/table"
+import { 
   CheckCircle2, 
   ChevronLeft,
   Star,
@@ -16,11 +24,11 @@ import {
   TrendingUp,
   TrendingDown,
   Loader2,
-  Circle,
   BarChart4,
   Briefcase,
   Zap,
-  Target
+  Target,
+  Database
 } from "lucide-react"
 import Link from "next/link"
 import { useState, useEffect } from "react"
@@ -65,7 +73,7 @@ export default function StockDetailPage() {
   ]
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 animate-in slide-in-from-bottom-4 duration-500 pb-20">
+    <div className="max-w-6xl mx-auto space-y-6 animate-in slide-in-from-bottom-4 duration-500 pb-20">
       {/* HEADER SECTION */}
       <div className="flex items-center justify-between sticky top-0 bg-background/80 backdrop-blur-md z-10 py-4 border-b border-border/10">
         <Link href="/">
@@ -112,7 +120,7 @@ export default function StockDetailPage() {
             <Briefcase className="w-4 h-4 mr-2" /> Market Fundamentals
           </TabsTrigger>
           <TabsTrigger value="derivatives" className="rounded-xl font-black italic tracking-tighter uppercase data-[state=active]:bg-app-golden data-[state=active]:text-black">
-            <Zap className="w-4 h-4 mr-2" /> Derivatives Data
+            <Database className="w-4 h-4 mr-2" /> Derivatives & Options
           </TabsTrigger>
         </TabsList>
 
@@ -186,26 +194,9 @@ export default function StockDetailPage() {
               </Card>
             ))}
           </div>
-          <Card className="bg-card/40 border-border/20 rounded-2xl">
-            <CardContent className="p-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div className="flex items-center justify-between p-4 bg-muted/10 rounded-xl">
-                  <span className="text-sm font-bold text-muted-foreground uppercase">Promoter Holding</span>
-                  <span className="text-lg font-black">{stock.fundamentals?.promoterHolding || "N/A"}</span>
-                </div>
-                <div className="flex items-center justify-between p-4 bg-muted/10 rounded-xl">
-                  <span className="text-sm font-bold text-muted-foreground uppercase">Dividend Yield</span>
-                  <span className="text-lg font-black">{stock.fundamentals?.divYield || "N/A"}</span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
         </TabsContent>
 
         <TabsContent value="derivatives" className="space-y-6">
-          <h3 className="text-sm font-black text-app-golden uppercase tracking-widest flex items-center gap-2">
-            <Zap className="w-4 h-4" /> Institutional Options Data
-          </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <Card className="bg-app-golden/5 border-app-golden/20 rounded-2xl overflow-hidden">
               <div className="bg-app-golden p-1"></div>
@@ -246,10 +237,64 @@ export default function StockDetailPage() {
               </Card>
               <div className="p-6 bg-app-blue/5 border border-app-blue/20 rounded-2xl flex items-start gap-4 italic text-sm text-muted-foreground leading-relaxed">
                 <Activity className="w-5 h-5 text-app-blue shrink-0 mt-0.5" />
-                "Derivative data indicates {stock.derivatives?.oiChange.startsWith('+') ? 'Long Buildup' : 'Short Buildup'} with a {stock.derivatives?.pcr! > 1 ? 'Bullish' : 'Neutral'} PCR, confirming institutional strength at current demand zones."
+                "Derivative data indicates {stock.derivatives?.oiChange.startsWith('+') ? 'Long Buildup' : 'Short Buildup'} with a {stock.derivatives?.pcr! > 1 ? 'Bullish' : 'Neutral'} PCR, confirming institutional strength."
               </div>
             </div>
           </div>
+
+          <h3 className="text-sm font-black text-app-blue uppercase tracking-widest flex items-center gap-2 pt-4">
+            <Zap className="w-4 h-4" /> Live Option Chain ({stock.symbol})
+          </h3>
+
+          <Card className="bg-card/40 border-border/20 overflow-hidden rounded-2xl">
+            <CardContent className="p-0">
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader className="bg-muted/20">
+                    <TableRow className="hover:bg-transparent border-border/20">
+                      <TableHead colSpan={2} className="text-center text-app-blue font-black border-r border-border/20 uppercase tracking-widest text-[10px]">CALLS</TableHead>
+                      <TableHead className="text-center font-black">STRIKE</TableHead>
+                      <TableHead colSpan={2} className="text-center text-app-red font-black border-l border-border/20 uppercase tracking-widest text-[10px]">PUTS</TableHead>
+                    </TableRow>
+                    <TableRow className="text-[9px] font-black border-border/10 uppercase">
+                      <TableHead className="text-right">OI (Chg)</TableHead>
+                      <TableHead className="text-right border-r border-border/20">LTP</TableHead>
+                      <TableHead className="text-center bg-app-dark/30">Price</TableHead>
+                      <TableHead className="text-left border-l border-border/20">LTP</TableHead>
+                      <TableHead className="text-left">OI (Chg)</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {stock.optionChain?.map((strike) => {
+                      const isCallITM = stock.price > strike.strikePrice;
+                      const isPutITM = stock.price < strike.strikePrice;
+                      return (
+                        <TableRow key={strike.strikePrice} className="hover:bg-muted/5 border-border/10 text-[10px] tabular-nums font-bold">
+                          <TableCell className={`text-right ${isCallITM ? 'bg-app-blue/5' : ''}`}>
+                            <div className="text-foreground">{strike.call.oi}</div>
+                            <div className="text-[8px] text-app-green">+{strike.call.oiChg}</div>
+                          </TableCell>
+                          <TableCell className={`text-right font-black border-r border-border/20 ${isCallITM ? 'bg-app-blue/5' : ''}`}>
+                            ₹{strike.call.ltp.toFixed(2)}
+                          </TableCell>
+                          <TableCell className="text-center bg-muted/20 font-black text-xs py-3">
+                            {strike.strikePrice}
+                          </TableCell>
+                          <TableCell className={`text-left font-black border-l border-border/20 ${isPutITM ? 'bg-app-red/5' : ''}`}>
+                            ₹{strike.put.ltp.toFixed(2)}
+                          </TableCell>
+                          <TableCell className={`text-left ${isPutITM ? 'bg-app-red/5' : ''}`}>
+                            <div className="text-foreground">{strike.put.oi}</div>
+                            <div className="text-[8px] text-app-green">+{strike.put.oiChg}</div>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </div>
+            </CardContent>
+          </Card>
         </TabsContent>
       </Tabs>
 

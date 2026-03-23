@@ -13,7 +13,8 @@ import {
   LogOut,
   SignalHigh,
   User as UserIcon,
-  LogIn
+  LogIn,
+  Layers
 } from "lucide-react"
 
 import {
@@ -35,6 +36,7 @@ import { signOut } from "firebase/auth"
 
 const navItems = [
   { name: "Terminal", icon: LayoutDashboard, href: "/" },
+  { name: "Option Chain", icon: Layers, href: "/options" },
   { name: "Screener", icon: Search, href: "/screener" },
   { name: "Watchlist", icon: Star, href: "/watchlist" },
   { name: "Market Signals", icon: Zap, href: "/signals" },
